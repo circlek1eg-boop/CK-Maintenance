@@ -1,0 +1,140 @@
+﻿@model CK_Maintenance.Models.TopSoft.CkMaintItem
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+    <div class="page-header mb-3">
+        <h2>🖥️ تعريف جهاز</h2>
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="filter-card">
+
+        <form id="myForm"
+              asp-controller="Item"
+              asp-action="CreateItemCode"
+              method="post">
+
+            <input type="hidden" asp-for="Serial" />
+
+            <div class="row g-3">
+
+                <!-- CODE -->
+                <div class="col-md-4">
+                    <label asp-for="Code" class="filter-label">
+                        الكود
+                    </label>
+
+                    <input asp-for="Code"
+                           class="form-control"
+                           value="@ViewBag.VBMaxCode"
+                           readonly />
+                </div>
+
+                <!-- ITEM NAME -->
+                <div class="col-md-4">
+                    <label asp-for="Name" class="filter-label">
+                        إسم الجهاز
+                    </label>
+
+                    <input asp-for="Name"
+                           class="form-control"
+                           required />
+                </div>
+
+                <!-- SERIAL -->
+                <div class="col-md-4">
+                    <label asp-for="SerialNumber" class="filter-label">
+                        Serial Number
+                    </label>
+
+                    <input asp-for="SerialNumber"
+                           class="form-control" />
+                </div>
+
+                <!-- BUTTONS -->
+                <div class="col-md-12">
+
+                    <div class="d-flex gap-2 flex-wrap justify-content-center mt-3">
+
+                        <button type="submit"
+                                id="saveButton"
+                                class="btn btn-primary">
+
+                            💾 حفظ
+
+                        </button>
+
+                        <a asp-controller="Item"
+                           asp-action="GetAllItemCodes"
+                           class="btn btn-success">
+
+                            📋 عرض الكل
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>   
+@section Scripts {
+    <script>
+        document.getElementById("myForm").addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault(); // Prevent form submission
+            }
+        });
+    </script>
+    <script>
+        var success = '@TempData["SuccessMessage"]';
+        if (success === "success") {
+            window.addEventListener('load', function () {
+                Swal.fire({
+                    title: "Good, You Create Item Successfully",
+                    icon: "success",
+                    timer: 6500
+                });
+            });
+        }
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const saveButton = document.getElementById('saveButton');
+
+            saveButton.addEventListener('click', function (event) {
+                event.preventDefault();
+                // Validate the form
+                if (document.getElementById('myForm').checkValidity()) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Validated',
+                        text: 'All validations passed. Proceeding to save...',
+                        timer: 1000,
+                        timerProgressBar: true,
+                        willClose: () => {
+                            document.getElementById('myForm').submit();
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Validation Error',
+                        text: 'Please fill out all required fields correctly.',
+                        timer: 2000,
+                        timerProgressBar: true
+                    });
+                }
+            });
+        });
+    </script>
+}

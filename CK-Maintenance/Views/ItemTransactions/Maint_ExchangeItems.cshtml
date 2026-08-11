@@ -1,0 +1,209 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+    <div class="page-header mb-3">
+        <h2>🔍 بحث عن نماذج صرف الأجهزة</h2>
+    </div>
+
+    <!-- FILTER CARD -->
+    <form id="myForm"
+          method="post"
+          asp-action="Maint_ExchangeItems">
+
+        <div class="card shadow-sm p-4 mb-4">
+
+            <div class="row g-3 align-items-end">
+
+                <!-- EMPLOYEE -->
+                <div class="col-md-3">
+                    <label class="form-label">
+                        الموظف المسؤول
+                    </label>
+
+                    <select class="form-control select2"
+                            name="Employeee"
+                            asp-items="@(new SelectList(ViewBag.VBUser))">
+
+                        <option value="0">الكل</option>
+
+                    </select>
+                </div>
+
+                <!-- BRANCH -->
+                <div class="col-md-3">
+                    <label class="form-label">
+                        الفرع
+                    </label>
+
+                    <select class="form-control select2"
+                            name="Branch"
+                            asp-items="@(new SelectList(ViewBag.VBBranch))">
+
+                        <option value="0">الكل</option>
+
+                    </select>
+                </div>
+
+                <!-- STORE -->
+                <div class="col-md-3">
+                    <label class="form-label">
+                        المخزن
+                    </label>
+
+                    <select class="form-control select2"
+                            name="StoreId">
+
+                        <option value="10">الكل</option>
+                        <option value="1">مخزن جديد</option>
+                        <option value="2">مخزن مستعمل</option>
+
+                    </select>
+                </div>
+
+                <!-- DATE FROM -->
+                <div class="col-md-3">
+                    <label class="form-label">
+                        من تاريخ
+                    </label>
+
+                    <input type="date"
+                           id="startDate"
+                           name="StartDate"
+                           class="form-control" />
+                </div>
+
+                <!-- DATE TO -->
+                <div class="col-md-3">
+                    <label class="form-label">
+                        إلى تاريخ
+                    </label>
+
+                    <input type="date"
+                           id="endDate"
+                           name="EndDate"
+                           class="form-control" />
+                </div>
+
+                <!-- SEARCH BUTTON -->
+                <div class="col-md-3 d-flex">
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+
+                        <i class="fa fa-search"></i>
+                        بحث
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <!-- TABLE -->
+    @if (ViewBag.Customers != null)
+    {
+        <div id="reportArea">
+
+            <div class="card shadow-sm p-3">
+
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+
+                    <h4 class="mb-0">
+                        📋 تفاصيل صرف الأجهزة
+                    </h4>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table id="detailsTable"
+                           class="table table-bordered table-hover table-modern">
+
+                        <thead class="table-dark">
+
+                            <tr>
+                                <th>المخزن</th>
+                                <th>الفرع</th>
+                                <th>الجهاز</th>
+                                <th>التاريخ</th>
+                                <th>الموظف المسؤول</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var dr in ViewBag.Customers)
+                            {
+                                <tr>
+
+                                    <td data-label="المخزن">
+                                        @dr.StoreName
+                                    </td>
+
+                                    <td data-label="الفرع">
+                                        @dr.BranchName
+                                    </td>
+
+                                    <td data-label="الجهاز">
+
+                                        <div>
+                                            @dr.SerialNumber
+                                       -
+                                            @dr.ItemName
+                                        </div>
+
+                                    </td>
+
+                                    <td data-label="التاريخ">
+                                        @(dr.CreatedAtTime?.ToString("yyyy-MM-dd hh:mm tt") ?? "N/A")
+                                    </td>
+
+                                    <td data-label="الموظف المسؤول">
+                                        @(string.IsNullOrEmpty(dr.Employee) ? "N/A" : dr.Employee)
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center shadow-sm">
+            لا توجد سجلات حالياً
+        </div>
+    }
+
+</div>
+   @section Scripts {
+    <script>
+        $(document).ready(function () {
+            // $('.select2').select2({
+            //     width: '100%', dropdownParent: $('.form-containerSales') // مهم جدًا عند وجود zoom أو transform });
+
+            $('#detailsTable').DataTable({
+                pageLength: 25,
+                lengthChange: false,
+                dom: 'Bfrtip',
+                buttons: [{ extend: 'excelHtml5', text: '💾 تصدير إلى Excel', className: 'btn btn-success' }],
+                columnDefs: [{ targets: '_all', className: 'text-center' }]
+            });
+        });
+    </script>
+}

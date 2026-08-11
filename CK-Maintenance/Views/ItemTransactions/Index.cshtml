@@ -1,0 +1,1121 @@
+﻿@using System.Text.Encodings.Web
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <button id="btnEnableAudio" class="btn btn-primary btn-sm">
+        🔔 تفعيل الصوت للتنبيهات
+    </button>
+    <!-- HEADER -->
+    <div class="page-header mb-3">
+        <h2>🔍 بحث عن طلبات الدعم الفني</h2>
+    </div>
+
+    <!-- FILTER FORM -->
+    <form id="myForm" method="get" asp-action="Index">
+
+        <div class="filter-card" id="filtercards" style="display:none">
+
+            <div class="row g-3">
+
+                <!-- EMPLOYEE -->
+                <div class="col-md-3">
+                    <label class="filter-label">الموظف المسؤول</label>
+
+                    <select class="form-control select2"
+                            name="Employeee"
+                            asp-items="@(new SelectList(ViewBag.VBUser))">
+                        <option value="0">الكل</option>
+                    </select>
+                </div>
+
+                <!-- BRANCH -->
+                <div class="col-md-3">
+                    <label class="filter-label">الفرع</label>
+
+                    <select class="form-control select2"
+                            name="Branch"
+                            asp-items="@(new SelectList(ViewBag.VBBranch))">
+                        <option value="0">الكل</option>
+                    </select>
+                </div>
+
+                <!-- STATUS -->
+                <div class="col-md-3">
+                    <label class="filter-label">الحالة</label>
+
+                    <select class="form-control select2" name="Status">
+
+                        <option value="1000">الكل</option>
+                        <option value="0">برجاء الدعم</option>
+                        <option value="1">تم الإرسال للإدارة</option>
+                        <option value="2">تم الاستلام من الإدارة</option>
+                        <option value="3">تم إلغاء الطلب من الفرع</option>
+                        <option value="4">تم إرسال الجهاز إلي الفرع</option>
+                        <option value="5">تم إرسال بديل إلي الفرع</option>
+                        <option value="6">تم إرسال الجهاز إلي حركة الإدارة</option>
+                        <option value="7">تم إرسال بديل إلي حركة الإدارة</option>
+                        <option value="8">تم إرسال الجهاز إلي حركة المصنع</option>                                
+                        <option value="9">تم إرسال بديل إلي حركة المصنع</option>
+                        <option value="11">جاري العمل علي حل المشكله</option>
+                        <option value="12">تم حل المشكله</option>
+                        <option value="13">تم التواصل ولم يتم الرد</option>
+
+                    </select>
+                </div>
+
+                <!-- DATE FROM -->
+                <div class="col-md-4">
+                    <label class="filter-label">من تاريخ</label>
+
+                    <input type="date"
+                           id="startDate"
+                           name="StartDate"
+                           class="form-control" />
+                </div>
+
+                <!-- DATE TO -->
+                <div class="col-md-4">
+                    <label class="filter-label">إلى تاريخ</label>
+
+                    <input type="date"
+                           id="endDate"
+                           name="EndDate"
+                           class="form-control" />
+                </div>
+                <br />
+                <!-- BUTTON -->
+                <div  ">
+                    <button type="submit"
+                            class="btn btn-primary" >
+                        🔎 بحث
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <div id="reportArea">
+
+        <div class="report-container">
+
+            <h2 class="header-title mb-3">📋 تفاصيل طلبات الفروع</h2>
+
+            <div class="table-responsive">
+
+    <table id="detailsTable" class="table-modern">
+        <thead>
+            <tr>
+
+                @if (ViewBag.Role?.ToString() != "Driver")
+                {
+                    <th>تعديل</th>
+                }
+
+                @if (ViewBag.Role?.ToString() == "FullAccess" ||
+                                ViewBag.Role?.ToString() == "IT_Leader" ||
+                                ViewBag.Role?.ToString() == "AK")
+                {
+                    <th>حذف</th>
+                }
+
+                <th>#</th>
+                <th>الحالة</th>
+                <th>الفرع</th>
+                <th>طلب الدعم بخصوص</th>
+                <th>التاريخ</th>
+
+                @if (ViewBag.Role?.ToString() == "FullAccess" ||
+                                ViewBag.Role?.ToString() == "IT_Leader" ||
+                                ViewBag.Role?.ToString() == "AK" ||
+                                ViewBag.Role?.ToString() == "IT")
+                {
+                    <th>متابع الطلب</th>
+                    <th>الموظف المسؤول</th>
+                }
+
+                <th>تفاصيل</th>
+                <th>ملف</th>
+                <th>تعليق</th>
+
+            </tr>
+        </thead>
+    </table>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+<audio id="notificationSound" src="~/sounds/notify.mp3" preload="auto"></audio>
+
+ @section Scripts
+ {
+    <script>
+                      $(function () {
+
+            var role = '@ViewBag.Role';
+
+        var dt = $('#detailsTable').DataTable({
+                processing: true,
+                serverSide: true,
+                responsive: true,
+                autoWidth: false,
+                order: [[(role !== "Driver" ? (role == "FullAccess" || role == "IT_Leader" || role == "AK" ? 2 : 1) : 0), "asc"]],
+
+                ajax: {
+                    url: '/ItemTransactions/LoadTickets',
+                    type: 'POST'
+                },
+
+                columns: [
+
+                    //================ Edit =================
+                    ...(role !== "Driver" ? [{
+                        data: "transactionsCode",
+                        orderable: false,
+                        searchable: false,
+                        render: function (data, type, row) {
+
+                            return `
+        <button type="button"
+                class="btn btn-outline-primary btn-sm edit-status"
+                data-id="${row.transactionsCode}"
+                data-status="${row.itStatus}"
+                data-device="${row.deviceStatus}"
+                data-category="${row.categoryId}"
+                data-itemserial="${row.itemCode}"
+                data-requesttype="${row.itemCode}"
+                data-comment="${row.comment}">
+            <i class="fas fa-edit"></i>
+        </button>`;
+                        }
+                    }] : []),
+
+                    //================ Delete =================
+                    ...((role == "FullAccess" ||
+                        role == "IT_Leader" ||
+                        role == "AK") ? [{
+
+                        data: "transactionsCode",
+                        orderable: false,
+                        searchable: false,
+                        render: function (data) {
+
+                            return `
+        <a href="/ItemTransactions/DeleteItemTransactionsCode/${data}"
+           class="btn btn-outline-danger btn-sm btn-delete">
+            <i class="fas fa-trash"></i>
+        </a>`;
+                        }
+
+                    }] : []),
+
+                    //================ Ticket Number =================
+                    {
+                        data: "transactionsCode"
+                    },
+
+                    //================ Status =================
+                    {
+                        data: "itStatus",
+                        render: function (data) {
+
+                            let bgColor = "#6fed77";
+                            let statusLabel = "برجاء الدعم";
+
+                            switch (data) {
+
+                                case "0":
+                                    bgColor = "#17A2B8";
+                                    statusLabel = "برجاء الدعم";
+                                    break;
+
+                                case "1":
+                                    bgColor = "#FFEB3B";
+                                    statusLabel = "تم الإرسال للإدارة";
+                                    break;
+
+                                case "2":
+                                    bgColor = "#03A9F4";
+                                    statusLabel = "تم الاستلام من الإدارة";
+                                    break;
+
+                                case "3":
+                                    bgColor = "#ff9a9a";
+                                    statusLabel = "تم إلغاء الطلب";
+                                    break;
+
+                                case "4":
+                                    bgColor = "#00ffdf";
+                                    statusLabel = "تم إرسال الجهاز للفرع";
+                                    break;
+
+                                case "5":
+                                    bgColor = "#e100ff";
+                                    statusLabel = "تم إرسال بديل";
+                                    break;
+
+                                case "6":
+                                    bgColor = "#FF9800";
+                                    statusLabel = "تم إرسال الجهاز للإدارة";
+                                    break;
+
+                                case "7":
+                                    bgColor = "#795548";
+                                    statusLabel = "تم إرسال بديل للإدارة";
+                                    break;
+
+                                case "8":
+                                    bgColor = "#FF5722";
+                                    statusLabel = "تم إرسال الجهاز للمصنع";
+                                    break;
+
+                                case "9":
+                                    bgColor = "#9C27B0";
+                                    statusLabel = "تم إرسال بديل للمصنع";
+                                    break;
+
+                                case "11":
+                                    bgColor = "#FFC107";
+                                    statusLabel = "جاري العمل علي حل المشكله";
+                                    break;
+
+                                case "12":
+                                    bgColor = "#28A745";
+                                    statusLabel = "تم حل المشكله";
+                                    break;
+
+                                case "13":
+                                    bgColor = "#ff9a9a";
+                                    statusLabel = "تم التواصل ولم يتم الرد";
+                                    break;
+                            }
+
+                            return `
+        <span class="badge"
+              style="background-color:${bgColor};color:#000;">
+            ${statusLabel}
+        </span>`;
+                        }
+                    },
+
+                    //================ Branch =================
+                    {
+                        data: null,
+                        render: function (row) {
+
+                            return `
+        <div>
+            ${row.branchName}
+            <br>
+            السيرفر
+            ${row.ip ? row.ip : "N/A"}
+        </div>`;
+                        }
+                    },
+
+                    //================ Device =================
+                    {
+                        data: null,
+                        render: function (row) {
+
+                            return `
+        ${row.serialNumber ?? ""}
+        -
+        ${row.itemName ?? ""}`;
+                        }
+                    },
+
+                    //================ Date =================
+                    {
+                        data: "createdAt"
+                    },
+
+                    //================ Updated By =================
+                    ...(role == "FullAccess" ||
+                        role == "IT_Leader" ||
+                        role == "AK" ||
+                        role == "IT"
+                        ? [{
+                            data: "updatedBy",
+                            render: function (data) {
+                                return data ? data : "N/A";
+                            }
+                        }]
+                        : []),
+
+                    //================ Employee =================
+                    ...(role == "FullAccess" ||
+                        role == "IT_Leader" ||
+                        role == "AK" ||
+                        role == "IT"
+                        ? [{
+                            data: "employee",
+                            render: function (data) {
+                                return data ? data : "N/A";
+                            }
+                        }]
+                        : []),
+
+                    //================ Details =================
+                    {
+                        data: null,
+                        render: function (row) {
+
+                            return `
+        <div>
+            ${row.problem ? row.problem : "N/A"}
+            <br>
+            رقم التواصل
+            ${row.phoneNumber ? row.phoneNumber : "N/A"}
+        </div>`;
+                        }
+                    },
+
+                    //================ File =================
+                    {
+                        data: "filePath",
+                        orderable: false,
+                        searchable: false,
+                        render: function (data) {
+
+                            if (!data) {
+
+                                return `<span class="text-muted">لا يوجد ملف</span>`;
+                            }
+
+                            return `
+        <button type="button"
+                class="btn btn-success mt-2 view-file-btn"
+                data-path="${data}">
+            👁️
+        </button>`;
+                        }
+                    },
+
+                    //================ Comment =================
+                    {
+                        data: "comment",
+                        render: function (data) {
+                            return data ? data : "N/A";
+                        }
+                    }
+
+                ],
+
+                language: {
+                    processing: "جارى التحميل...",
+                    search: "بحث:",
+                    lengthMenu: "إظهار _MENU_ سجل",
+                    info: "عرض _START_ إلى _END_ من _TOTAL_ سجل",
+                    infoEmpty: "لا توجد بيانات",
+                    zeroRecords: "لا توجد نتائج",
+                    paginate: {
+                        first: "الأول",
+                        last: "الأخير",
+                        next: "التالي",
+                        previous: "السابق"
+                    }
+                }
+
+            });
+
+        });
+        function getStatusBadge(status) {
+
+    switch (parseInt(status)) {
+
+        case 0:
+            return '<span class="badge bg-info">برجاء الدعم</span>';
+
+        case 11:
+            return '<span class="badge bg-warning">جاري العمل علي حل المشكله</span>';
+
+        case 12:
+            return '<span class="badge bg-success">تم حل المشكله</span>';
+
+        case 13:
+            return '<span class="badge bg-secondary">تم التواصل ولم يتم الرد</span>';
+
+
+        default:
+            return '<span class="badge bg-dark">غير معروف</span>';
+    }
+
+}
+               // 1. إنشاء الاتصال مع الـ Hub
+
+        const connection = new signalR.HubConnectionBuilder()
+
+            .withUrl("/ticketHub")
+
+            .withAutomaticReconnect()
+
+            .build();
+
+
+
+               connection.on("ReceiveNewTicket", function (ticket) {
+
+            console.log(ticket);
+
+            var code = ticket.transactionsCode || ticket.TransactionsCode;
+
+            var branch = ticket.branchName || ticket.BranchName;
+
+            var problem = ticket.problem || ticket.Problem;
+
+            var audio = document.getElementById("notificationSound");
+
+            if (audio) {
+                audio.currentTime = 0;
+                audio.play().catch(() => { });
+            }
+
+            Swal.fire({
+                toast: true,
+                position: "top-end",
+                icon: "info",
+                title: `🎫 تيكيت جديدة #${code}`,
+                html: `<b>${branch}</b><br>${problem}`,
+                showConfirmButton: false,
+                timer: 6000
+            });
+
+            // أهم جزء
+            if ($.fn.DataTable.isDataTable('#detailsTable')) {
+
+                var dt = $('#detailsTable').DataTable();
+
+                dt.ajax.reload(function () {
+
+                    var row = dt.rows().nodes().to$().filter(function () {
+
+                        return $(this).find("button.edit-status")
+                            .data("id") == code;
+
+                    });
+
+                    if (row.length) {
+
+                        row.css("background", "#d1e7dd");
+
+                        $('html,body').animate({
+                            scrollTop: row.offset().top - 120
+                        }, 600);
+
+                        setTimeout(function () {
+                            row.css("background", "");
+                        }, 5000);
+                    }
+
+                }, false);
+            }
+
+        });
+        connection.on("ReceiveTicketStatusUpdated", function (ticket) {
+
+    console.log("Ticket Updated", ticket);
+
+    let code = ticket.transactionsCode || ticket.TransactionsCode;
+    let status = ticket.itemStatus || ticket.ItemStatus;
+    let comment = ticket.comment || ticket.Comment;
+
+    // ابحث عن الصف الخاص بالتيكيت
+    let row = $("#detailsTable")
+        .find("button.edit-status[data-id='" + code + "']")
+        .closest("tr");
+
+    if (row.length === 0)
+        return;
+
+    // تحديث الـ data attributes
+    row.find(".edit-status")
+        .attr("data-status", status)
+        .attr("data-comment", comment);
+        console.log(ticket);
+console.log("Status =", status, typeof status);
+    // تحديث عمود الحالة
+    row.find("td:eq(3)").html(getStatusBadge(status));
+
+    // تحديث التعليق
+    row.find("td:last").html(comment);
+
+    Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: `تم تحديث حالة التيكيت #${code}`,
+        timer: 4000,
+        showConfirmButton: false
+    });
+
+});
+
+
+        // 3. بدء الاتصال
+
+        connection.start().then(function () {
+
+            console.log("SignalR Connected Successfully!");
+
+        }).catch(function (err) {
+
+            console.error(err.toString());
+
+        });
+
+    </script>
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: 'error',
+                title: 'خطأ',
+                text: '@Html.Raw(JavaScriptEncoder.Default.Encode(TempData["Error"].ToString()))'
+            });
+        </script>
+    }
+    <script>
+                $(document).on('click', '.btn-delete', function (e) {
+
+            e.preventDefault();
+
+            const url = $(this).attr('href');
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'حذف الطلب?',
+                text: 'سيتم حذف الطلب نهائيًا ولا يمكن التراجع عن هذه العملية..',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'نعم , حذف',
+                cancelButtonText: 'إلغاء'
+            }).then((result) => {
+
+                if (result.isConfirmed) {
+                    window.location.href = url;
+                }
+
+            });
+
+        });
+        // ==========================================
+        // ميزة عرض وتنزيل الملفات والصور في Pop-up
+        // ==========================================
+        $(document).on('click', '.view-file-btn', function (e) {
+            e.preventDefault();
+
+            var filePath = $(this).data('path');
+            if (!filePath) return;
+            // alert(filePath);
+            var extension = filePath.split('.').pop().toLowerCase();
+            var imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'];
+
+            let htmlContent = '';
+
+            if (imageExtensions.includes(extension)) {
+                htmlContent = `
+                    <div style="overflow: hidden; border-radius: 8px;" class="mb-3">
+                        <img src="${filePath}" class="img-fluid img-thumbnail" style="max-height: 60vh; width: auto; object-fit: contain;" alt="ملف العطل" />
+                    </div>`;
+            } else {
+                htmlContent = `
+                    <div style="width: 100%; height: 60vh; border-radius: 8px; overflow: hidden;" class="mb-3">
+                        <iframe src="${filePath}" style="width:100%; height:100%; border:none;" allowfullscreen></iframe>
+                    </div>`;
+            }
+
+            // إضافة زر التنزيل أسفل المحتوى مباشرة
+            htmlContent += `
+                <div class="text-center mt-3">
+                    <a href="${filePath}" download class="btn btn-primary btn-lg style="width: 200px;">
+                        📥 تحميل وتنزيل الملف
+                    </a>
+                </div>`;
+
+            Swal.fire({
+                title: '📂 معاينة الملف المرفق',
+                html: htmlContent,
+                width: '80%',
+                showCloseButton: true,
+                showConfirmButton: false, // تم الاستغناء عنه لأننا وضعنا زر تحميل مخصص وجذاب بالأسفل
+                focusConfirm: false
+            });
+        });
+                function loadProblemTypes(categoryId, selectedRequestType) {
+
+            $.get('/ItemTransactions/GetProblemTypes',
+                { categoryId: categoryId },
+                function (data) {
+
+                    $('#swalRequestType').empty();
+
+                    $.each(data, function (i, item) {
+
+                        $('#swalRequestType').append(
+                            $('<option>', {
+                                value: item.id,
+                                text: item.text
+                            })
+                        );
+                    });
+
+                    $('#swalRequestType').val(selectedRequestType);
+                });
+        }
+        $(document).on('click', '.edit-status', function () {
+
+            var role = '@ViewBag.Role';
+            var id = $(this).data('id');
+            var comment = $(this).data('comment');
+            var currentStatus = parseInt($(this).data('status'));
+            var currentDevice = parseInt($(this).data('device')) || 0;
+            var categoryId = parseInt($(this).data('category')) || 0;
+        var currentRequestType =
+            parseInt($(this).data('requesttype')) || 0;
+            let statusOptions = '';
+
+            if (categoryId === 6) {
+                statusOptions = `
+                    <option value="0">برجاء الدعم</option>
+                    <option value="3">تم إلغاء الطلب</option>
+                `;
+            }
+            else {
+                statusOptions = `
+                    <option value="0">برجاء الدعم</option>
+                    <option value="11">جاري العمل علي حل المشكلة</option>
+                    <option value="12">تم حل المشكلة</option>
+                    <option value="13">تم التواصل ولم يتم الرد</option>
+                    <option value="3">تم إلغاء الطلب</option>
+                `;
+            }
+
+            let commentHtml = '';
+            let fileHtml = '';
+            let categoryHtml = '';
+
+            // إظهار التصنيف فقط إذا كانت التذكرة غير مصنفة
+           // if (categoryId === 0) {
+
+                categoryHtml = `
+                    <div class="mb-3 text-start">
+                        <label class="form-label fw-bold">
+                            تصنيف طلب الدعم
+                        </label>
+
+                        <select id="swalCategory" class="form-select">
+                            <option value="">اختر التصنيف</option>
+
+                            @foreach (var item in ViewBag.Categories as List<SelectListItem>)
+                            {
+                                    <text>
+                                        <option value="@item.Value">
+                                            @item.Text
+                                        </option>
+                                    </text>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3 text-start">
+                        <label class="form-label fw-bold">
+                            دعم فني بخصوص
+                        </label>
+
+                        <select id="swalRequestType" class="form-select">
+                            <option value="">اختر المشكلة</option>
+                        </select>
+                    </div>
+                `;
+            //}
+
+            if (role === "IT" ||
+                role === "IT_Leader" ||
+                role === "AK" ||
+                role === "FullAccess") {
+
+                commentHtml = `
+                    <div class="mb-3 text-start">
+                        <label class="form-label fw-bold">
+                            تعليق
+                        </label>
+
+                        <textarea id="swalComment"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="اكتب تعليقك هنا..."></textarea>
+                    </div>
+                `;
+
+                fileHtml = `
+                    <div class="mb-3 text-start">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-camera-fill me-1"></i>
+                            إرفاق ملف / التقاط صورة
+                        </label>
+
+                        <input id="swalFile"
+                               type="file"
+                               class="form-control"
+                               accept="image/*,application/pdf"
+                               capture="environment" />
+
+                        <div class="form-text text-muted mt-1">
+                            يمكنك اختيار صورة أو PDF أو فتح الكاميرا مباشرة.
+                        </div>
+                    </div>
+                `;
+            }
+
+            Swal.fire({
+                title: 'تغيير حالة الطلب',
+                width: 600,
+                html: `
+
+                    ${categoryHtml}
+
+                    <div class="mb-3 text-start">
+                        <label class="form-label fw-bold">
+                            الحالة
+                        </label>
+
+                        <select id="swalStatus" class="form-select">
+                            ${statusOptions}
+                        </select>
+                    </div>
+
+                    <div id="deviceDiv" style="display:none">
+
+                        <label class="form-label fw-bold">
+                            نوع الجهاز
+                        </label>
+
+                        <select id="swalDevice" class="form-select">
+                            <option value="0">اختر</option>
+                            <option value="1">جديد</option>
+                            <option value="2">مستعمل</option>
+                        </select>
+
+                    </div>
+
+                    ${commentHtml}
+                           
+                    ${fileHtml}
+                `,
+
+                didOpen: function () {
+
+                    $('#swalStatus').val(currentStatus);
+                    $('#swalDevice').val(currentDevice);
+                    $('#swalComment').val(comment);
+                            $('#swalCategory').val(categoryId);
+
+        if (categoryId > 0) {
+            loadProblemTypes(categoryId, currentRequestType);
+        }
+                    function toggleDevice() {
+
+                        let status = parseInt($('#swalStatus').val());
+
+                        if (status >= 4 && status <= 9)
+                            $('#deviceDiv').show();
+                        else
+                            $('#deviceDiv').hide();
+                    }
+
+                    toggleDevice();
+
+                    $('#swalStatus').on('change', toggleDevice);
+
+                    // تحميل المشاكل حسب التصنيف
+                    $('#swalCategory').on('change', function () {
+
+                        var selectedCategory = $(this).val();
+
+                        $('#swalRequestType')
+                            .empty()
+                            .append('<option value="">اختر المشكلة</option>');
+
+                        if (!selectedCategory)
+                            return;
+
+                        $.ajax({
+                            url: '/ItemTransactions/GetProblemTypes',
+                            type: 'GET',
+                            data: {
+                                categoryId: selectedCategory
+                            },
+                            success: function (data) {
+
+                                $.each(data, function (i, item) {
+
+                                    $('#swalRequestType').append(
+                                        $('<option>', {
+                                            value: item.id,
+                                            text: item.text
+                                        })
+                                    );
+                                });
+
+                                
+                            }
+                        });
+                    });
+                },
+
+                showCancelButton: true,
+                confirmButtonText: '💾 حفظ',
+                cancelButtonText: 'إلغاء',
+
+                preConfirm: () => {
+
+                    let status = parseInt($('#swalStatus').val());
+                    let device = parseInt($('#swalDevice').val());
+
+                    let selectedCategory = categoryId;
+        let requestType ;
+                    //if (categoryId === 0) {
+
+                        selectedCategory = $('#swalCategory').val();
+                        requestType = $('#swalRequestType').val();
+
+                        if (!selectedCategory) {
+                            Swal.showValidationMessage('برجاء اختيار التصنيف');
+                            return false;
+                        }
+
+                        if (!requestType) {
+                            Swal.showValidationMessage('برجاء اختيار المشكلة');
+                            return false;
+                        }
+                   // }
+
+                    let comment = '';
+
+                    if (role === "IT" ||
+                        role === "IT_Leader" ||
+                        role === "AK" ||
+                        role === "FullAccess") {
+
+                        comment = $('#swalComment').val();
+                    }
+
+                    if (status >= 4 &&
+                        status <= 9 &&
+                        device === 0) {
+
+                        Swal.showValidationMessage(
+                            'يجب اختيار نوع الجهاز'
+                        );
+
+                        return false;
+                    }
+
+                    let file = $('#swalFile')[0]?.files[0];
+                    return {
+                        status: status,
+                        category: selectedCategory,
+                        requestType: requestType,
+                        device: device,
+                        comment: comment,
+                        file: file
+                    };
+                }
+
+            }).then(function (result) {
+
+                if (!result.isConfirmed)
+                    return;
+
+                var formData = new FormData();
+
+                formData.append("id", id);
+                formData.append("status", result.value.status);
+                formData.append("category", result.value.category);
+                formData.append("requestType", result.value.requestType);
+                formData.append("comment", result.value.comment);
+                formData.append("deviceStatus", result.value.device);
+
+                if (result.value.file) {
+                    formData.append("File", result.value.file);
+                }
+
+                        Swal.fire({
+            title: 'جاري تنفيذ العملية...',
+            html: `
+                <div class="text-center">
+                    <div class="spinner-border text-primary"
+                         style="width:4rem;height:4rem"
+                         role="status">
+                    </div>
+
+                    <div class="mt-3 fs-5">
+                        يتم حفظ البيانات...
+                    </div>
+
+                    <div class="text-muted">
+                        يتم تحديث الحالة وإرسال علي الواتساب والبريد الإلكتروني
+                    </div>
+                </div>
+            `,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false
+        });
+
+        $.ajax({
+            url: '/ItemTransactions/UpdateStatus',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+
+            success: function (res) {
+
+                if (res.success) {
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: '✅ تمت العملية بنجاح',
+                        html: `
+                            <div class="text-start">
+                                ✔ تم حفظ البيانات<br>
+                                ✔ تم إرسال رسالة WhatsApp<br>
+                                ✔ تم إرسال البريد الإلكتروني
+                            </div>
+                        `,
+                        confirmButtonText: 'موافق'
+                    }).then(function () {
+                        location.reload();
+                    });
+
+                } else {
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'خطأ',
+                        text: res.message
+                    });
+                }
+            },
+
+            error: function () {
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'خطأ',
+                    text: 'حدث خطأ أثناء الحفظ'
+                });
+            }
+        });
+            });
+
+        });     
+       
+
+    </script>
+    <script>
+        $(document).ready(function () { // Initialize Select2
+            $('.select2').select2({ placeholder: 'Select a source', allowClear: true, width: '100%' });
+            // Focus on the search input when dropdown opens
+            $(document).on('select2:open', () => { setTimeout(() =>
+                { document.querySelector('.select2-container--open .select2-search__field').focus(); }, 0); }); });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var username = '@ViewBag.Username';
+            var Password = '@ViewBag.Password';
+            var role = '@ViewBag.Role';
+            var StoreId = '@ViewBag.StoreIddynamic';
+            var isUsername = '@ViewBag.isUsername';
+            var uuu = '@ViewBag.uuu';
+            var Password = '@ViewBag.Password';
+                          $('#filtercards').hide();
+
+            if (role==="IT" ||role==="IT_Leader" ||role==="AK" ||role==="FullAccess" ) {
+                                          $('#filtercards').show();
+
+                $('#mainform').show();
+            $('.arrived-checkbox')
+            .prop('disabled', true)
+            .attr('title', 'التعديل مسموح للسائق فقط');   }
+            else if (role==="Driver") {
+              $('#mainform').hide();
+        var arrived = $(this).data('arrived');
+
+        if (arrived === true) {
+            $(this).prop('disabled', true);
+        } else {
+            $(this).prop('disabled', false);
+        }
+            }
+            else {
+                                 $('#mainform').hide();
+        $('.arrived-checkbox')
+            .prop('disabled', true)
+            .attr('title', 'التعديل مسموح للسائق فقط');        }
+        });
+    </script>
+    <script>
+        $(document).on('change', '.arrived-checkbox', function () {
+
+            var checkbox = $(this);
+            var transactionCode = checkbox.data('id');
+            var isChecked = checkbox.is(':checked');
+            var label = checkbox.closest('label');
+            var textSpan = label.find('.arrived-text');
+
+            // تحديث النص فورياً
+            if (isChecked) {
+                textSpan
+                    .text('تم التوصيل')
+                    .removeClass('text-danger')
+                    .addClass('text-success');
+            }
+
+            $.ajax({
+                url: '@Url.Action("UpdateArrivedStatus", "ItemTransactions")',
+                type: 'POST',
+                data: {
+                    transactionCode: transactionCode
+                },
+                success: function (response) {
+                    if (response.success === true) {
+
+                        // 🔒 اقفل الـ checkbox نهائياً
+                        checkbox
+                            .prop('disabled', true)
+                            .attr('title', 'تم التوصيل ولا يمكن التعديل');
+
+                    } else {
+                        // ❌ رجّع الحالة لو فشل
+                        checkbox.prop('checked', false);
+                        textSpan
+                            .text('لم يتم التوصيل')
+                            .removeClass('text-success')
+                            .addClass('text-danger');
+                    }
+                },
+                error: function () {
+                    checkbox.prop('checked', false);
+                    textSpan
+                        .text('لم يتم التوصيل')
+                        .removeClass('text-success')
+                        .addClass('text-danger');
+                }
+            });
+        });
+    </script>
+
+
+   
+}

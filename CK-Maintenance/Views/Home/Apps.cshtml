@@ -1,0 +1,349 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@* <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+ *@<style>
+       body {
+           background: linear-gradient(135deg, #111827 0%, #1F2937 45%, #0F172A 100%);
+           min-height: 100vh;
+           font-family: "Segoe UI", sans-serif;
+           color: #fff;
+       }
+
+       /* ===========================
+                       TITLE
+                   ============================ */
+
+       .platform-title {
+           text-align: center;
+           font-size: 34px;
+           font-weight: 700;
+           margin: 40px 0;
+           letter-spacing: .5px;
+       }
+
+           .platform-title span {
+               color: #E4002B;
+           }
+
+       /* ===========================
+                       GRID
+                   ============================ */
+
+       .apps-grid {
+           display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(290px,1fr));
+           gap: 25px;
+       }
+
+       /* ===========================
+                       CARD
+                   ============================ */
+
+       .app-card {
+           position: relative;
+           overflow: hidden;
+           display: flex;
+           flex-direction: column;
+           align-items: center;
+           text-align: center;
+           justify-content: space-between;
+           min-height: 285px;
+           padding: 28px;
+           border-radius: 22px;
+           text-decoration: none;
+           color: #fff;
+           background: rgba(255,255,255,.06);
+           border: 1px solid rgba(255,255,255,.10);
+           backdrop-filter: blur(16px);
+           transition: all .35s ease;
+       }
+
+           .app-card::before {
+               content: "";
+               position: absolute;
+               inset: 0;
+               background: radial-gradient(circle at top right, rgba(228,0,43,.22), transparent 70%);
+               opacity: 0;
+               transition: .35s;
+           }
+
+           .app-card:hover {
+               transform: translateY(-8px);
+               border-color: #E4002B;
+               box-shadow: 0 15px 35px rgba(228,0,43,.30);
+               color: white;
+           }
+
+               .app-card:hover::before {
+                   opacity: 1;
+               }
+
+       /* ===========================
+                       ICON
+                   ============================ */
+
+       .app-icon {
+           width: 74px;
+           height: 74px;
+           background: #E4002B;
+           border-radius: 20px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           margin-bottom: 22px;
+           font-size: 32px;
+           color: white;
+           box-shadow: 0 10px 25px rgba(228,0,43,.35);
+           transition: .35s;
+       }
+
+       .app-card:hover .app-icon {
+           transform: scale(1.08) rotate(-5deg);
+       }
+
+       /* ===========================
+                       TEXT
+                   ============================ */
+
+       .app-name {
+           font-size: 21px;
+           font-weight: 700;
+           margin-bottom: 10px;
+       }
+
+       .app-desc {
+           color: #cbd5e1;
+           font-size: 14px;
+           line-height: 1.6;
+           min-height: 65px;
+       }
+
+       /* ===========================
+                       STATUS
+                   ============================ */
+
+       .status {
+           margin-top: 18px;
+           display: inline-flex;
+           align-items: center;
+           gap: 8px;
+           font-size: 13px;
+           font-weight: 600;
+       }
+
+           .status span {
+               width: 10px;
+               height: 10px;
+               border-radius: 50%;
+           }
+
+       .live span {
+           background: #22c55e;
+           box-shadow: 0 0 12px #22c55e;
+       }
+
+       .coming span {
+           background: #f59e0b;
+           box-shadow: 0 0 12px #f59e0b;
+       }
+
+       /* ===========================
+                       ARROW
+                   ============================ */
+
+       .app-card::after {
+           content: "\F285";
+           font-family: bootstrap-icons;
+           position: absolute;
+           right: 22px;
+           bottom: 20px;
+           font-size: 22px;
+           color: #E4002B;
+           opacity: 0;
+           transition: .3s;
+       }
+
+       .app-card:hover::after {
+           opacity: 1;
+           right: 16px;
+       }
+
+       /* ===========================
+                       COMING SOON
+                   ============================ */
+
+       .coming {
+           opacity: .7;
+       }
+
+           .coming:hover {
+               transform: none;
+               box-shadow: none;
+               border-color: rgba(255,255,255,.10);
+           }
+
+       /* ===========================
+                       MOBILE
+                   ============================ */
+
+       @@media (max-width:768px) {
+
+           .platform-title {
+               font-size: 28px;
+           }
+
+           .apps-grid {
+               grid-template-columns: 1fr;
+           }
+
+           .app-card {
+               min-height: auto;
+           }
+       }
+</style>
+
+<div class="platform-title">
+    Circle K <span>Business Applications</span>
+</div>
+
+<div class="apps-grid">
+
+    <!-- CK Sales -->
+    <a href="http://192.168.1.208:1000/Login/Login" class="app-card">
+        <div class="app-icon">🛒</div>
+        <div class="app-name">CK Sales</div>
+        <div class="app-desc">
+            إدارة طلبات الفروع ومتابعة عمليات البيع والمخزون
+        </div>
+        <div class="status live">
+            <span></span> Live
+        </div>
+    </a>
+
+    <!-- Ticket System -->
+    <a href="https://192.168.1.208:1011/Login/Login" class="app-card">
+        <div class="app-icon">🎫</div>
+        <div class="app-name">CK Ticket System</div>
+        <div class="app-desc">
+            تسجيل ومتابعة طلبات الدعم الفني والصيانة
+        </div>
+        <div class="status live">
+            <span></span> Live
+        </div>
+    </a>
+
+    <!-- Evaluation -->
+    <a href="https://192.168.1.208:1005/Login/Login" class="app-card">
+        <div class="app-icon">📊</div>
+        <div class="app-name">CK Evaluation</div>
+        <div class="app-desc">
+            متابعة تقييم أداء الموظفين ومؤشرات الأداء
+        </div>
+        <div class="status live">
+            <span></span> Live
+        </div>
+    </a>
+        @if (ViewBag.Role?.ToString() == "FullAccess" || ViewBag.Role?.ToString() == "IT_Leader" || ViewBag.Role?.ToString() == "AK" || ViewBag.Role?.ToString() == "IT")
+    {
+    <!-- CK Link -->
+    <a href="https://192.168.1.208:1001/Login/Login" class="app-card">
+        <div class="app-icon">🔗</div>
+        <div class="app-name">CK Link</div>
+        <div class="app-desc">
+            إدارة أجهزة البصمة والتحكم الكامل بالحضور والانصراف ومزامنة الأجهزة
+        </div>
+        <div class="status live">
+            <span></span> Live
+        </div>
+    </a>
+
+
+
+    <!-- Automation -->
+    <a href="http://192.168.1.208:1002" class="app-card">
+        <div class="app-icon">⚙️</div>
+        <div class="app-name">Automation Center</div>
+        <div class="app-desc">
+            إدارة الـ Jobs الخاصة بالمبيعات والتقارير اليومية والعمليات المجدولة
+        </div>
+        <div class="status live">
+            <span></span> Live
+        </div>
+    </a>
+
+    <!-- Attendance -->
+    <a href="http://192.168.1.208:1003" class="app-card">
+        <div class="app-icon">🕒</div>
+        <div class="app-name">Attendance Jobs</div>
+        <div class="app-desc">
+            إدارة ومراقبة Jobs الخاصة بأجهزة البصمة ومزامنة بيانات الحضور
+        </div>
+        <div class="status live">
+            <span></span> Live
+        </div>
+    </a>
+
+    <!-- Coffee -->
+    <a href="http://192.168.1.208:1012" class="app-card">
+        <div class="app-icon">☕</div>
+        <div class="app-name">Coffee Control</div>
+        <div class="app-desc">
+            التحكم في ماكينات القهوة ومتابعة حالتها
+        </div>
+        <div class="status live">
+            <span></span> Live
+        </div>
+    </a>
+
+    <!-- RichCut -->
+    <a href="http://192.168.1.208:1006" class="app-card">
+        <div class="app-icon">🏷️</div>
+        <div class="app-name">RichCut Pricing</div>
+        <div class="app-desc">
+            عرض أسعار ومنتجات RichCut وتحديث بياناتها
+        </div>
+        <div class="status live">
+            <span></span> Live
+        </div>
+    </a>
+        <!-- Integration -->
+        <div class="app-card coming">
+            <div class="app-icon">🔄</div>
+            <div class="app-name">Integration Hub</div>
+            <div class="app-desc">
+                ربط منصات الطلبات مثل InstaShop وإدارة جميع عمليات التكامل
+            </div>
+            <div class="status coming">
+                <span></span> Coming Soon
+            </div>
+        </div>
+    }
+
+    <!-- HR -->
+    <div class="app-card coming">
+        <div class="app-icon">👥</div>
+        <div class="app-name">CK HR Helper</div>
+        <div class="app-desc">
+            إدارة الإجازات والحضور والانصراف وشؤون الموظفين
+        </div>
+        <div class="status coming">
+            <span></span> Coming Soon
+        </div>
+    </div>
+
+    <!-- Store Ordering -->
+    <div class="app-card coming">
+        <div class="app-icon">📦</div>
+        <div class="app-name">CK Store Ordering</div>
+        <div class="app-desc">
+            إنشاء ومتابعة طلبات الفروع وإدارة المخزون
+        </div>
+        <div class="status coming">
+            <span></span> Coming Soon
+        </div>
+    </div>
+
+</div>
+

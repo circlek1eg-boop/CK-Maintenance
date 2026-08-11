@@ -1,0 +1,257 @@
+
+/* ======================
+   CK LINK SOFT THEME
+====================== */
+
+.ck-hero {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+    position: relative;
+    /* Soft dark professional */
+    background: linear-gradient(135deg, #0f172a 0%, #111827 40%, #0b1220 100%);
+}
+
+/* SOFT LIGHT LAYERS */
+.ck-bg {
+    position: absolute;
+    inset: 0;
+    /* »œ· «·√·Ê«‰ «·Õ«œ… */
+    background: radial-gradient(circle at 20% 20%, rgba(59,130,246,0.15), transparent 45%), radial-gradient(circle at 80% 30%, rgba(16,185,129,0.12), transparent 45%), radial-gradient(circle at 50% 80%, rgba(99,102,241,0.10), transparent 50%);
+    filter: blur(60px);
+    animation: floatBg 18s ease-in-out infinite alternate;
+    z-index: 0;
+}
+
+/* LEFT PANEL */
+.ck-info {
+    flex: 1;
+    z-index: 2;
+    color: white;
+    padding: 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.ck-badge {
+    background: rgba(255,255,255,0.08);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    width: fit-content;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* TITLE */
+.ck-title {
+    font-size: 42px;
+    margin-top: 20px;
+    font-weight: 700;
+    background: linear-gradient(90deg,#fff,#0ea5e9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* STATUS DOT */
+.status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #22c55e;
+    animation: pulse 1.5s infinite;
+}
+
+/* FEATURES CARDS */
+.ck-icons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 40px;
+}
+
+.ck-icon-card {
+    padding: 18px;
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    transition: 0.3s;
+    cursor: pointer;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+}
+
+    .ck-icon-card:hover {
+        transform: translateY(-6px) scale(1.02);
+        background: rgba(255,255,255,0.1);
+    }
+
+/* RIGHT LOGIN */
+.ck-login {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+}
+
+/* GLASS CARD */
+.glass-card {
+    width: 420px;
+    padding: 40px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(25px);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    color: white;
+    animation: fadeInUp 1s ease;
+}
+
+/* INPUTS */
+.input-box {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+    .input-box input {
+        width: 100%;
+        height: 48px;
+        border-radius: 12px;
+        border: none;
+        outline: none;
+        padding-left: 40px;
+        background: rgba(255,255,255,0.1);
+        color: white;
+    }
+
+    .input-box i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #0ea5e9;
+    }
+
+/* BUTTON */
+.login-btn {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg,#0ea5e9,#22c55e);
+    color: white;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+    .login-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 30px rgba(14,165,233,0.3);
+    }
+
+/* FLOATING STICKERS */
+.sticker {
+    position: absolute;
+    font-size: 26px;
+    opacity: 0.6;
+    animation: float 6s infinite ease-in-out;
+}
+
+.st1 {
+    top: 10%;
+    left: 10%;
+}
+
+.st2 {
+    bottom: 15%;
+    left: 5%;
+}
+
+.st3 {
+    top: 20%;
+    right: 10%;
+}
+
+/* ANIMATIONS */
+@keyframes floatBg {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.1);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.4);
+        opacity: 0.5;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-15px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+    .ck-hero {
+        flex-direction: column;
+        overflow-y: auto; /* „Â„ */
+        height: auto;
+        min-height: 100dvh;
+    }
+    .ck-info {
+        padding: 30px;
+        text-align: center;
+    }
+
+    .glass-card {
+        width: 90%;
+    }
+}

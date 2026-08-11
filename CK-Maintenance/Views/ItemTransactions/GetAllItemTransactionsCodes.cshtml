@@ -1,0 +1,210 @@
+﻿@model List<CK_Maintenance.DTO.ItemTransactionsDTO>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ItemTransactions List</title>
+    <link rel="stylesheet" type="text/css" href="/css/datatables.min.css" />
+    <link rel="stylesheet" type="text/css" href="/js/datatables.min.css" />
+    <link rel="stylesheet" type="text/css" href="~/css/Sales/main.css" />
+    <style>
+        .main-footer
+        {
+            display:none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-container">
+            <h2 class="header-title">Transactions</h2>
+        </div>
+        <!-- ================= FILTER TABS ================= -->
+     
+        <a asp-controller="ItemTransactions" asp-action="CreateItemTransactionsCode" class="btn btn-primary mb-3">Create Transactions</a>
+        <table id="example" class="display table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>Edit</th>
+                    <th>Delete</th>
+                    <th>Date</th>
+                     <th>Serial Number</th>
+                    <th>Item Name</th>
+                    <th>Status</th>
+                    <th>Created By</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    var ItemTransactions = Model[i];
+                    <tr data-type="@ItemTransactions.CategoryId">
+                        <td class="edit-column">
+                            <form asp-controller="ItemTransactions" asp-action="EditItemTransactions" method="get">
+                                <input type="hidden" name="Id" value="@ItemTransactions.TransactionsCode" />
+                                <button type="submit" class="btn btn-primary">Edit</button>
+                            </form>
+                        </td>
+                        <td class="delete-column">
+                            <form asp-action="DeleteItemTransactionsCode" asp-controller="ItemTransactions" method="post" style="display: inline;" class="delete-form">
+                                <input type="hidden" name="id" value="@ItemTransactions.TransactionsCode" />
+                                <button type="submit" class="btn btn-danger btn-sm delete-button">Delete</button>
+                            </form>
+                        </td>
+                        <td>@ItemTransactions.TransDate</td>
+                        <td>@ItemTransactions.SerialNumber</td>
+                        <td>@ItemTransactions.ItemName</td>
+                        <td>@ItemTransactions.ItemStatus</td>
+                        <td>@ItemTransactions.Createdby</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <script src="/js/jquery-3.5.1.min.js"></script>
+    <script src="/js/jquery.dataTables.min.js"></script>
+    <script src="/js/dataTables.buttons.min.js"></script>
+    <script src="/js/jszip.min.js"></script>
+    <script src="/js/buttons.html5.min.js"></script>
+    <script src="/js/pdfmake.min.js"></script>
+    <script src="/js/vfs_fonts.js"></script>
+    <script>
+
+        $(document).ready(function () {
+
+            // =========================
+            // GLOBAL STATE
+            // =========================
+            let selectedIds = [];
+
+            var table = $('#example').DataTable();
+
+            window.currentFilter = 'all';
+
+            // =========================
+            // DATATABLE FILTER
+            // =========================
+            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+
+                let row = table.row(dataIndex).node();
+
+                let rowType = $(row).attr('data-type');
+
+                if (window.currentFilter === 'all')
+                    return true;
+
+                return rowType === window.currentFilter;
+
+            });
+
+            // =========================
+            // FILTER BUTTONS
+            // =========================
+            $('.filter-btn').on('click', function () {
+
+                $('.filter-btn')
+                    .removeClass('active btn-primary')
+                    .addClass('btn-outline-primary');
+
+                $(this)
+                    .removeClass('btn-outline-primary')
+                    .addClass('btn-primary active');
+
+                window.currentFilter = $(this).attr('data-type');
+
+                table.page('first').draw(false);
+
+            });
+
+            // =========================
+            // SINGLE APPROVAL
+            // =========================
+
+        });
+
+    </script>
+    <script>
+        var success = '@TempData["Check"]';
+        if (success === "T") {
+            window.addEventListener('load', function () {
+                Swal.fire({
+                    title: "There are Transactions",
+                    icon: "error",
+                    timer: 6500
+                });
+            });
+        }
+    </script>
+    <script>
+        var success = '@TempData["SuccessMessage"]';
+        if (success === "success") {
+            window.addEventListener('load', function () {
+                Swal.fire({
+                    title: "Good, You Update Data Successfully",
+                    icon: "success",
+                    timer: 6500
+                });
+            });
+        }
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const deleteForms = document.querySelectorAll('.delete-form');
+
+            deleteForms.forEach(form => {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault(); // Prevent the form from submitting immediately
+
+                    // Show SweetAlert confirmation dialog
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: "سيتم حذف الطلب نهائيًا ولا يمكن التراجع عن هذه العملية.!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Yes, delete it!',
+                        cancelButtonText: 'Cancel'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // Submit the form if user confirms
+                            form.submit();
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+    <script>
+            $('#example').DataTable({
+                pageLength: 25,
+                lengthChange: false,
+                searching: true,
+                info: true,
+                autoWidth: false,
+                responsive: true,
+                dom: 'Bfrtip',
+                buttons: ['excelHtml5', 'pdfHtml5'],
+                columnDefs: [
+                    { targets: '_all', className: 'text-center' }
+                ]
+            });
+
+            // Move the buttons to the top of the table
+            new $.fn.dataTable.Buttons(table, {
+                buttons: ['pdf'],
+            }).container().appendTo($('#example_wrapper').find('.col-sm-6:eq(0)'));
+
+            // Add tooltip to delete button
+            $('.hidedeletebtn').tooltip({
+                placement: 'top',
+                trigger: 'hover'
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+﻿@model List<CK_Maintenance.DTO.ItemDTO>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid" style="direction:rtl">
+
+    <!-- HEADER -->
+    <div class="page-header mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+        <h2>🖥️ الأجهزة</h2>
+
+        <a asp-controller="Item"
+           asp-action="CreateItemCode"
+           class="btn btn-success">
+
+            <i class="fa fa-plus"></i>
+            تعريف جهاز
+
+        </a>
+
+    </div>
+
+    <!-- TABLE SECTION -->
+    <div class="report-container">
+
+        <div class="table-responsive">
+
+            <table id="example" class="table-modern">
+
+                <thead>
+                    <tr>
+
+                        <th>الإجراءات</th>
+                        <th>الكود</th>
+                        <th>الجهاز</th>
+                        <th>Serial Number</th>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        var Item = Model[i];
+
+                        <tr>
+
+                            <!-- ACTIONS -->
+                            <td data-label="الإجراءات">
+
+                                <div class="d-flex gap-2 flex-wrap">
+
+                                    <!-- EDIT -->
+                                    <form asp-controller="Item"
+                                          asp-action="EditItem"
+                                          method="get">
+
+                                        <input type="hidden"
+                                               name="Id"
+                                               value="@Item.ItemCode" />
+
+                                        <button type="submit"
+                                                class="btn btn-primary btn-sm">
+
+                                            <i class="fa-solid fa-pen-to-square"></i>
+
+                                        </button>
+
+                                    </form>
+
+                                    <!-- DELETE -->
+                                    <form asp-action="DeleteItemCode"
+                                          asp-controller="Item"
+                                          method="post"
+                                          class="delete-form">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@Item.ItemCode" />
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm delete-button">
+
+                                            <i class="fa-solid fa-trash"></i>
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                            <!-- CODE -->
+                            <td data-label="الكود">
+                                @Item.ItemCode2
+                            </td>
+
+                            <!-- ITEM -->
+                            <td data-label="الجهاز">
+                                @Item.ItemName
+                            </td>
+
+                            <!-- SERIAL -->
+                            <td data-label="Serial Number">
+                                @Item.SerialNumber
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>    
+@section Scripts {
+    <script>
+        var success = '@TempData["Check"]';
+        if (success === "T") {
+            window.addEventListener('load', function () {
+                Swal.fire({
+                    title: "There are Transactions",
+                    icon: "error",
+                    timer: 6500
+                });
+            });
+        }
+    </script>
+    <script>
+        var success = '@TempData["SuccessMessage"]';
+        if (success === "success") {
+            window.addEventListener('load', function () {
+                Swal.fire({
+                    title: "Good, You Update Data Successfully",
+                    icon: "success",
+                    timer: 6500
+                });
+            });
+        }
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const deleteForms = document.querySelectorAll('.delete-form');
+
+            deleteForms.forEach(form => {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault(); // Prevent the form from submitting immediately
+
+                    // Show SweetAlert confirmation dialog
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: "سيتم حذف الطلب نهائيًا ولا يمكن التراجع عن هذه العملية.!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Yes, delete it!',
+                        cancelButtonText: 'Cancel'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // Submit the form if user confirms
+                            form.submit();
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+    <script>
+            $('#example').DataTable({
+                pageLength: 25,
+                lengthChange: false,
+                searching: true,
+                info: true,
+                autoWidth: false,
+                responsive: true,
+                dom: 'Bfrtip',
+                buttons: ['excelHtml5', 'pdfHtml5'],
+                columnDefs: [
+                    { targets: '_all', className: 'text-center' }
+                ]
+            });
+
+            // Move the buttons to the top of the table
+            new $.fn.dataTable.Buttons(table, {
+                buttons: ['pdf'],
+            }).container().appendTo($('#example_wrapper').find('.col-sm-6:eq(0)'));
+
+            // Add tooltip to delete button
+            $('.hidedeletebtn').tooltip({
+                placement: 'top',
+                trigger: 'hover'
+            });
+    </script>
+}

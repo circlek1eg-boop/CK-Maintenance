@@ -1,0 +1,465 @@
+﻿@using System.Text.Encodings.Web
+@model CK_Maintenance.Models.TopSoft.CkMaintTicketsTran
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    #fileDiv .form-control {
+    background: #12121a;
+    border: 1px solid #27273a;
+    color: #ffffff;
+}
+/* لتنسيق زر "Choose File" الداخلي ليصبح متناسقاً */
+#fileDiv .form-control::-webkit-file-upload-button {
+    background: #f1173a;
+    color: white;
+    border: none;
+    padding: 4px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+</style>
+<div class="container-fluid">
+
+    <!-- HEADER -->
+    <div class="page-header mb-3">
+        <h2>🧾 طلب دعم فني </h2>
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="card shadow-sm p-4">
+
+        <form id="myForm"
+              asp-controller="ItemTransactions"
+              asp-action="CreateItemTransactionsCode"
+              method="post" enctype="multipart/form-data">
+
+            <input type="hidden" asp-for="Serial" />
+
+            <div class="row g-3">
+
+                <!-- DATE -->
+                <div class="col-md-3 "style="display:none" >
+                    <label for="Date" class="form-label">
+                        التاريخ
+                    </label>
+
+                    <input type="date"
+                           asp-for="TransDate"
+                           value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                           class="form-control" />
+                </div>
+                 <div class="col-md-4">
+                    <label class="form-label fw-bold">
+                        دعم فني بخصوص
+                    </label>
+
+                    <select id="ItemSerial"
+                            class="form-select select2"
+                            asp-for="ItemSerial"
+                            required>
+
+                        <option value="">اختر </option>
+
+                        @foreach (var item in ViewBag.ProblemTypes as List<SelectListItem>)
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+
+                    </select>
+                </div>
+                @*
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">
+                        دعم فني بخصوص 
+                    </label>
+
+                    <select id="RequestTypeId"
+                            asp-for="ItemSerial"
+                            class="form-select select2"
+                            required>
+
+                        <option value="">اختر</option>
+
+                    </select>
+                </div> *@
+              
+
+               @*  <!-- SERIAL NUMBER -->
+                <div id="deviceNum" class="col-md-3">
+                    <label class="form-label">
+                        الرقم التسلسلي
+                    </label>
+
+                    <input name="SerialNum"
+                           class="form-control" />
+                </div>
+ *@
+                <!-- PROBLEM -->
+                
+                <div class="col-md-12" style="display:none">
+                    <label class="form-label">
+                        وصف طلب الدعم
+                    </label>
+
+                    <textarea asp-for="Problem"
+                              class="form-control"
+                              rows="4"
+                              ></textarea>
+                </div>
+                <!-- File Upload -->
+                <div class="col-md-12" id="fileDiv" style="display:none">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-camera-fill me-1"></i> إرفاق ملف / التقاط صورة من الكاميرا
+                    </label>
+                    <input type="file"
+                           asp-for="File"
+                           class="form-control"
+                           accept="image/*,application/pdf" />
+                    <div class="form-text text-muted mt-1" style="font-size: 12px;">
+                        * يمكنك اختيار ملف PDF، صورة من الاستوديو، أو فتح الكاميرا مباشرة للتصوير.
+                    </div>
+                </div>
+                <!-- SERIAL NUMBER -->
+                <div  class="col-md-3">
+                    <label class="form-label">
+                       رقم التليفون للتواصل
+                    </label>
+
+                    <input asp-for ="PhoneNumber" id="PhoneNumber"
+                           class="form-control" required/>
+                </div>
+
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="d-flex gap-2 mt-4 flex-wrap">
+
+                <button type="submit"
+                        id="saveButton"
+                        class="btn btn-primary">
+
+                    <i class="fa fa-save"></i>
+                    حفظ
+                </button>
+
+                <a asp-controller="ItemTransactions"
+                   asp-action="Index"
+                   class="btn btn-secondary">
+
+                    <i class="fa fa-list"></i>
+                    عرض الكل
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+  @section Scripts {
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: 'error',
+                title: 'خطأ',
+                text: '@Html.Raw(JavaScriptEncoder.Default.Encode(TempData["Error"].ToString()))'
+            });
+        </script>
+    }
+    <script>
+        $(document).ready(function () {
+/*
+            // دالة موحدة للتحكم في ظهور حقول الأجهزة بناءً على الكاتيجوري
+            function toggleDeviceFields(categoryId) {
+                if (categoryId == '6') {
+                    $('#deviceNum').show();
+                    $('#deviceName').show();
+                } else {
+                    $('#deviceNum').hide();
+                    $('#deviceName').hide();
+                }
+            }
+
+            // فحص القيمة الحالية عند تحميل الصفحة (تفيد جداً في حال فشل السيرفر ورجوع البيانات)
+            let initialCategory = $('#CategoryId').val();
+            toggleDeviceFields(initialCategory);
+
+            // حدث تغيير الـ Category
+            $('#CategoryId').change(function () {
+                var categoryId = $(this).val();
+
+                // تشغيل حقول الأجهزة
+                toggleDeviceFields(categoryId);
+
+                $('#RequestTypeId').empty().append('<option value="">اختر المشكلة</option>');
+
+                if (categoryId == "") return;
+
+                $.ajax({
+                    url: '/ItemTransactions/GetProblemTypes',
+                    type: 'GET',
+                    data: { categoryId: categoryId },
+                    success: function (data) {
+                        $.each(data, function (i, item) {
+                            $('#RequestTypeId').append(
+                                $('<option>', {
+                                    value: item.id,
+                                    text: item.text
+                                })
+                            );
+                        });
+
+                        // إذا كان هناك قيمة قديمة مختارة لنوع الطلب قم بتثبيتها
+                        let oldRequestType = '@Model?.ItemSerial';
+                        if(oldRequestType && oldRequestType > 0){
+                            $('#RequestTypeId').val(oldRequestType).trigger('change');
+                        } else {
+                            $('#RequestTypeId').trigger('change');
+                        }
+                    }
+                });
+            });
+
+            // استدعاء الأياكس تلقائياً لو الصفحة راجعة ببيانات وفيها تصنيف مختار مسبقاً
+            if(initialCategory) {
+                $('#CategoryId').trigger('change');
+            }
+            */
+
+            // منع الحفظ بالـ Enter
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Enter" && event.target.tagName !== "TEXTAREA") {
+                    event.preventDefault();
+                    return false;
+                }
+            });
+
+            // سكريبت الـ Validation والـ Confirm كما هو لديك بدون تغيير...
+
+        // Success message after save
+        var success = '@TempData["SuccessMessage"]';
+        if (success === "success") {
+            Swal.fire({
+                title: "تم تسجيل النموذج بنجاح ✅",
+                icon: "success",
+                timer: 3000,
+                showConfirmButton: false
+            });
+        }
+
+                // Validate before submit
+        document.getElementById('saveButton').addEventListener('click', function (event) {
+
+            event.preventDefault();
+
+            const form = document.getElementById('myForm');
+            const btn = document.getElementById('saveButton');
+
+            const category = $('#CategoryId').val();
+                            const ItemSerial = $('#ItemSerial').val();
+            const problem = $('#Problem').val().trim();
+        let phone = $('#PhoneNumber').val() || "";
+
+            // ==========================
+            // Category Validation
+            // ==========================
+            // if (!category) {
+
+            //     Swal.fire({
+            //         icon: 'warning',
+            //         title: 'تصنيف طلب الدعم',
+            //         text: 'يرجى اختيار تصنيف طلب الدعم.',
+            //         confirmButtonText: 'حسناً'
+            //     });
+
+            //     $('#CategoryId').select2('open');
+            //     return;
+            // }
+
+            // // ==========================
+            // // Request Type Validation
+            // // ==========================
+                    if (!ItemSerial) {
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'نوع طلب الدعم',
+                    text: 'يرجى اختيار نوع طلب الدعم.',
+                    confirmButtonText: 'حسناً'
+                });
+
+                $('#RequestTypeId').select2('open');
+                return;
+            }
+
+            // ==========================
+            // Problem Validation
+            // ==========================
+            // if (problem === "") {
+
+            //     Swal.fire({
+            //         icon: 'warning',
+            //         title: 'وصف طلب الدعم',
+            //         text: 'يرجى كتابة وصف طلب الدعم.',
+            //         confirmButtonText: 'حسناً'
+            //     });
+
+            //     $('#Problem').focus();
+            //     return;
+            // }
+
+            // ==========================
+            // Phone Required
+            // ==========================
+            if (phone === "") {
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'رقم الهاتف',
+                    text: 'يرجى إدخال رقم الهاتف.',
+                    confirmButtonText: 'حسناً'
+                });
+
+                $('#PhoneNumber').focus();
+                return;
+            }
+
+            // ==========================
+            // Phone Validation
+            // ==========================
+                   // Remove all non-digit characters (spaces, hidden Unicode chars, -, (), etc.)
+        phone = phone.replace(/\D/g, "");
+
+        // Put the cleaned value back into the textbox
+        $('#PhoneNumber').val(phone);
+
+        // Validate
+        if (!/^0\d{10}$/.test(phone)) {
+
+            Swal.fire({
+                icon: 'error',
+                title: 'رقم الهاتف غير صحيح',
+                text: 'يجب أن يتكون رقم الهاتف من 11 رقم ويبدأ بالرقم 0.',
+                confirmButtonText: 'حسناً'
+            });
+
+            $('#PhoneNumber').focus();
+            return;
+        }
+
+            // ==========================
+            // HTML Validation
+            // ==========================
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            // منع الضغط أكثر من مرة
+            btn.disabled = true;
+
+            // ==========================
+            // SUB-FRANCHISE Confirmation
+            // ==========================
+            if ('@ViewBag.Company' === 'SUB-FRANCHISE') {
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'تأكيد إرسال طلب الدعم',
+                    html: `
+                        <div style="text-align:right;line-height:2">
+
+                            <strong>هل ترغب في إرسال طلب الدعم الفني؟</strong>
+
+                            <br><br>
+
+                            علمًا بأنه في حال تم حل المشكلة سيتم تطبيق
+                            <strong style="color:#d63384">
+                                قيمة الدعم الفني خارج ساعات العمل الرسمية
+                            </strong>
+
+                            في الحالات التالية:
+
+                            <ul style="margin-top:10px;text-align:right">
+                                <li>بعد الساعة <strong>05:00 مساءً</strong> خلال أيام العمل الرسمية.</li>
+                                <li>خلال جميع أيام الإجازات الرسمية.</li>
+                            </ul>
+
+                            <strong>هل ترغب في المتابعة؟</strong>
+
+                        </div>
+                    `,
+                    iconColor: '#f39c12',
+                    showCancelButton: true,
+                    confirmButtonText: 'نعم، متابعة',
+                    cancelButtonText: 'إلغاء',
+                    reverseButtons: true,
+                    allowOutsideClick: false
+                }).then((result) => {
+
+                    if (result.isConfirmed) {
+
+                        $('#ConfirmOutOfHoursCharge').val('true');
+
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'جاري إرسال طلب الدعم...',
+                            text: 'يرجى الانتظار...',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            showConfirmButton: false,
+                            timer: 1200,
+                            timerProgressBar: true,
+                            willClose: () => {
+                                form.submit();
+                            }
+                        });
+
+                    } else {
+
+                        // إعادة تفعيل الزر عند الإلغاء
+                        btn.disabled = false;
+                    }
+
+                });
+
+                return;
+            }
+
+            // ==========================
+            // Normal Submit
+            // ==========================
+            Swal.fire({
+                icon: 'success',
+                title: 'جاري إرسال طلب الدعم...',
+                text: 'يرجى الانتظار...',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                timer: 1200,
+                timerProgressBar: true,
+                willClose: () => {
+                    form.submit();
+                }
+            });
+
+        });
+        // تفعيل Select2
+            $('.select2').select2({
+                placeholder: 'إختر ',
+                allowClear: true,
+                width: '100%'
+            });
+
+            $(document).on('select2:open', () => {
+                setTimeout(() => {
+                    document.querySelector('.select2-container--open .select2-search__field').focus();
+                }, 0);
+            });
+        });
+    </script>
+}

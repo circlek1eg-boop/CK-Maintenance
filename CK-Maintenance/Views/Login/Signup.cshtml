@@ -1,0 +1,160 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CK Tickets System - Sign Up</title>
+
+    <link href="/css/lib/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/lib/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/lib/bootstrap.min.css">
+    <link href="/css/login.css" rel="stylesheet">
+
+</head>
+
+<body>
+
+    <div class="ck-app-wrapper">
+        <div class="ck-hero">
+            <!-- ANIMATED BACKGROUND -->
+            <div class="ck-bg"></div>
+
+            <!-- LEFT INFO PANEL -->
+            <div class="ck-info">
+                <div class="ck-badge">
+                    CIRCLE K ENTERPRISE SUITE
+                </div>
+
+                <div class="sticker st1">📊 Sales Dashboard</div>
+                <div class="sticker st2">📈 Reports & Analytics</div>
+                <div class="sticker st3">📦 Stock Inventory</div>
+
+                <div class="status">
+                    <div class="dot"></div>
+                    System Online - CK Core DB
+                </div>
+
+                <div class="ck-icons">
+                    <div class="ck-icon-card">
+                        🏪
+                        <span>POS / Sales</span>
+                    </div>
+                    <div class="ck-icon-card">
+                        📑
+                        <span>Reports</span>
+                    </div>
+                    <div class="ck-icon-card">
+                        📦
+                        <span>Stock</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIGN UP CARD -->
+            <div class="ck-login">
+                <div class="glass-card">
+                    <div class="ck-login-title">
+                        Create your Circle K Account
+                    </div>
+
+                    <form id="signupForm" asp-controller="Login" asp-action="SignUp" method="post">
+
+                        <div class="input-box">
+                            <i class="bi bi-envelope"></i>
+                            <input type="email" name="Email" placeholder="Email" required autocomplete="email" />
+                        </div>
+
+                        @* <div style="font-size:12px; color:#aaa; margin:-6px 0 12px 4px;">
+                            هيتم أخذ إسم المستخدم تلقائياً من الإيميل (الجزء قبل )
+                        </div> *@
+
+                        <div class="input-box password">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" id="passwordInput" name="Password" placeholder="Password" required autocomplete="new-password" />
+                            <span onclick="togglePassword('passwordInput', this)">👁</span>
+                        </div>
+
+                        <div class="input-box password">
+                            <i class="bi bi-lock-fill"></i>
+                            <input type="password" id="confirmPasswordInput" name="ConfirmPassword" placeholder="Confirm Password" required autocomplete="new-password" />
+                            <span onclick="togglePassword('confirmPasswordInput', this)">👁</span>
+                        </div>
+
+                        <button type="submit" class="login-btn" id="signupBtn">
+                            Create Account
+                        </button>
+
+                    </form>
+
+                    <div class="options" style="justify-content:center; margin-top:15px;">
+                        <a style="color:var(--ck-primary)" asp-controller="Login" asp-action="Login">
+                           I already have an account 
+                        </a>
+                    </div>
+
+                    <div class="footer">
+                        Circle K Enterprise Solution © 2026
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/lib/jquery-3.6.0.min.js"></script>
+    <script src="/js/lib/sweetalert2@11.js"></script>
+    <script src="~/js/site.js"></script>
+    <script src="/js/lib/bootstrap.bundle.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+        var signUpError = "@Html.Raw(TempData["SignUpError"] ?? "")";
+        var signUpSuccess = "@Html.Raw(TempData["SignUpSuccess"] ?? "")";
+
+        if (signUpError) {
+        Swal.fire({
+        icon: "error",
+        title: "خطأ",
+        text: signUpError,
+        timer: 5500
+        });
+        }
+
+        if (signUpSuccess) {
+        Swal.fire({
+        icon: "success",
+        title: "تم بنجاح",
+        text: signUpSuccess,
+        timer: 5500
+        });
+        }
+        });
+
+        function togglePassword(inputId, iconSpan) {
+        const input = document.getElementById(inputId);
+        const icon = iconSpan.querySelector("i") || iconSpan;
+
+        if (input.type === "password") {
+        input.type = "text";
+        } else {
+        input.type = "password";
+        }
+        }
+
+        document.getElementById("signupForm").addEventListener("submit", function () {
+        const btn = document.getElementById("signupBtn");
+        btn.innerHTML = `Creating... <span class="spinner-border spinner-border-sm"></span> `;
+        btn.disabled = true;
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,288 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CK Tickets System</title>
+
+    <link href="/css/lib/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/lib/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/lib/bootstrap.min.css">
+    <link href="/css/login.css" rel="stylesheet">
+
+</head>
+
+<body>
+
+    <div class="ck-app-wrapper">
+        <div class="ck-hero">
+            <!-- ANIMATED BACKGROUND -->
+            <div class="ck-bg"></div>
+
+            <!-- LEFT INFO PANEL (Optimized for Sales, Reports, & Stock Overview) -->
+            <div class="ck-info">
+                <div class="ck-badge">
+                    CIRCLE K ENTERPRISE SUITE
+                </div>
+
+                <div class="sticker st1">📊 Sales Dashboard</div>
+                <div class="sticker st2">📈 Reports & Analytics</div>
+                <div class="sticker st3">📦 Stock Inventory</div>
+
+                <div class="status">
+                    <div class="dot"></div>
+                    System Online - CK Core DB
+                </div>
+
+                <div class="ck-icons">
+                    <div class="ck-icon-card">
+                        🏪
+                        <span>POS / Sales</span>
+                    </div>
+                    <div class="ck-icon-card">
+                        📑
+                        <span>Reports</span>
+                    </div>
+                    <div class="ck-icon-card">
+                        📦
+                        <span>Stock</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOGIN CARD -->
+            <div class="ck-login">
+                <div class="glass-card">
+                    <div class="ck-login-title">
+                        Welcome to Circle K
+                    </div>
+
+                    <!-- Form targeting LoginController -->
+                    <form id="loginForm" asp-controller="Login" asp-action="Login" method="post">
+
+                        <div class="input-box">
+                            <i class="bi bi-person"></i>
+                            <input type="text" name="username" placeholder="Username" required autocomplete="username" />
+                        </div>
+
+                        <div class="input-box password">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" id="passwordInput" name="password" placeholder="Password" required autocomplete="current-password" />
+                            <span onclick="togglePassword()">👁</span>
+                        </div>
+
+                        <div class="options">
+                            <label>
+                                <input type="checkbox" name="rememberMe" value="true" />
+                                Remember
+                            </label>
+
+                            <a style="color:var(--ck-primary)" href="javascript:void(0)" onclick="openForgotModal()">
+                                Forgot Password?
+                            </a>
+                        </div>
+
+                        <button type="submit" class="login-btn" id="loginBtn">
+                            Access System
+                        </button>
+
+                    </form>
+
+                    <!-- SIGN UP LINK -->
+                    <div class="options" style="justify-content:center; margin-top:15px; gap:6px;">
+                        
+                        <a style="color:var(--ck-primary); font-weight:bold;" asp-controller="Login" asp-action="SignUp">
+                            Create new account
+                        </a>
+                    </div>
+
+                    <div class="footer">
+                        Circle K Enterprise Solution © 2026
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forgot Password Modal -->
+        <div class="modal fade" id="forgotModal" tabindex="-1" aria-labelledby="forgotModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content forgot-box">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="forgotModalLabel">
+                            <i class="fa fa-unlock-alt"></i> استعادة كلمة المرور
+                        </h5>
+                        <button type="button" class="btn-close" onclick="closeForgotModal()"></button>
+                    </div>
+
+                    <div class="modal-body text-center">
+                        <p class="text-muted">
+                            أدخل بريدك الإلكتروني المسجل لدينا وسنرسل لك بيانات الدخول
+                        </p>
+
+                        <input type="email"
+                               id="forgotEmail"
+                               class="form-control text-center"
+                               placeholder="example@mail.com" />
+                    </div>
+
+                    <div class="modal-footer justify-content-center">
+                        <button type="button" class="btn btn-secondary" onclick="closeForgotModal()">إلغاء</button>
+                        <button type="button" class="btn btn-danger" onclick="sendForgot()">
+                            <i class="fa fa-paper-plane"></i> إرسال
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="/js/lib/jquery-3.6.0.min.js"></script>
+    <script src="/js/lib/sweetalert2@11.js"></script>
+    <script src="~/js/site.js"></script>
+    <script src="/js/lib/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function () {
+        var Usererror = "@Html.Raw(ViewBag.Usererror ?? "")";
+        var Emptydata = "@Html.Raw(ViewBag.Emptydata ?? "")";
+        var u = "@Html.Raw(ViewBag.u ?? "")";
+        var NoRole = "@Html.Raw(ViewBag.NoRole ?? "")";
+        var SignUpSuccess = "@Html.Raw(TempData["SignUpSuccess"] ?? "")";
+        var SignUpError = "@Html.Raw(TempData["SignUpError"] ?? "")";
+
+        console.log("Usererror is: [" + Usererror + "]");
+        console.log("Emptydata is: [" + Emptydata + "]");
+
+        if (Usererror === "V") {
+        Swal.fire({
+        icon: "error",
+        title: "Wrong Data",
+        text: "خطأ في إسم المستخدم أو كلمة السر",
+        timer: 5500
+        });
+        }
+        else if (NoRole === "V") {
+        Swal.fire({
+        icon: "warning",
+        title: "Access Denied",
+        text: "عذراً، ليس لديك صلاحية للدخول إلى هذا النظام. يرجى التواصل مع الإدارة.",
+        confirmButtonColor: "#ff3b3b",
+        timer: 7000
+        });
+        }
+        else if (Emptydata === "V") {
+        Swal.fire({
+        icon: "error",
+        title: "Oops...",
+        text: "Please input your Username and Password!",
+        timer: 5500
+        });
+        }
+        else if (SignUpSuccess) {
+        Swal.fire({
+        icon: "success",
+        title: "تم بنجاح",
+        text: SignUpSuccess,
+        timer: 5500
+        });
+        }
+        else if (SignUpError) {
+        Swal.fire({
+        icon: "error",
+        title: "خطأ",
+        text: SignUpError,
+        timer: 5500
+        });
+        }
+
+        if (u === "u") {
+        Swal.fire({
+        title: "لقد تم تغيير كلمة السر بنجاح",
+        text: "سجل بكلمة السر الجديده",
+        icon: "success",
+        timer: 6500
+        });
+        }
+        });
+    </script>
+    <script>
+        function openForgotModal() {
+        var myModal = new bootstrap.Modal(document.getElementById('forgotModal'), {
+        keyboard: false
+        });
+        myModal.show();
+        }
+
+        function closeForgotModal() {
+        var myModal = bootstrap.Modal.getInstance(document.getElementById('forgotModal'));
+        myModal.hide();
+        }
+
+        function sendForgot() {
+        var email = $('#forgotEmail').val().trim();
+
+        var emailPattern = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+
+        if (!email) {
+        Swal.fire("خطأ", "من فضلك أدخل البريد الإلكتروني", "error");
+        return;
+        }
+
+        if (!emailPattern.test(email)) {
+        Swal.fire("خطأ", "صيغة الإيميل غير صحيحة", "error");
+        return;
+        }
+
+        Swal.fire({
+        title: 'جاري الإرسال...',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+        });
+
+        $.ajax({
+        url: '/Login/ForgotPassword',
+        type: 'POST',
+        data: { email: email },
+        success: function (res) {
+        Swal.close();
+
+        if (res.success) {
+        Swal.fire("تم", res.message, "success");
+        } else {
+        Swal.fire("خطأ", res.message, "error");
+        }
+        },
+        error: function () {
+        Swal.close();
+        Swal.fire("خطأ", "فشل الإرسال", "error");
+        }
+        });
+        }
+    </script>
+    <script>
+        function togglePassword() {
+        const input = document.getElementById("passwordInput");
+        const icon = document.querySelector(".toggle-password i");
+
+        if (input.type === "password") {
+        input.type = "text";
+        icon.classList.replace("bi-eye", "bi-eye-slash");
+        } else {
+        input.type = "password";
+        icon.classList.replace("bi-eye-slash", "bi-eye");
+        }
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", function () {
+        const btn = document.getElementById("loginBtn");
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Logging...`;
+        btn.disabled = true;
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,299 @@
+﻿@model CK_Maintenance.Models.TopSoft.CkMaintTicketsTran
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل بيانات الجهاز</title>
+    <link rel="stylesheet" href="~/css/Sales/main.css" />
+    <link href="/css/select2.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .form-containerSales {
+            background: #fff;
+            width: 70%;
+            max-width: 750px;
+            margin: 4px auto;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            direction: rtl;
+        }
+
+        .Title {
+            display: block;
+            margin: 0 auto 25px auto;
+            font-size: 20px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #007bff, #00c2ff);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 12px;
+            cursor: default;
+        }
+
+        form ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .fields, .fileds {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            text-align: right;
+        }
+
+        .form-control {
+            padding: 5px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+            .form-control:focus {
+                border-color: #007bff;
+                outline: none;
+                box-shadow: 0 0 5px rgba(0,123,255,0.3);
+            }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: #fff;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+            .btn-primary:hover {
+                background: linear-gradient(135deg, #0056b3, #003d80);
+            }
+
+        input[type="checkbox"] {
+            margin-left: 10px;
+            accent-color: #007bff;
+        }
+
+        ul {
+            margin-right: 25%;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-containerSales">
+        <button class="btn Title" type="button">🛠 تعديل بيانات الجهاز</button>
+
+        <form id="myForm" asp-action="UpdateItemTransactionsCode" asp-controller="ItemTransactions" method="post">
+            <ul>
+                <input type="hidden" asp-for="Serial" />
+
+                <li class="fields">
+                    <label asp-for="Code">الكود</label>
+                    <input asp-for="Code" class="form-control" readonly />
+                </li>
+
+                <li class="fields">
+                    <label for="Date">التاريخ</label>
+                    <input type="date" asp-for="TransDate" class="form-control" />
+                </li>
+
+                <li class="fields">
+                    <label for="ItemName">إسم الجهاز</label>
+                    <select class="FilterSelect form-control select2" asp-for="ItemSerial" id="ItemName" required>
+                        <option value="" disabled selected>إختر جهاز</option>
+                        @foreach (var Item in ViewBag.VBItem ?? Enumerable.Empty<string>())
+                        {
+                            <option value="@Item.Serial">@Item.Name</option>
+                        }
+                    </select>
+                </li>
+
+                <li class="fields">
+                    <label>الرقم التسلسلي (Serial Number)</label>
+                    <input name="SerialNum" class="form-control" />
+                </li>
+
+                <li class="fields">
+                    <label>ما المشكلة في الجهاز؟</label>
+                    <input asp-for="Problem" class="form-control" required />
+                </li>
+
+                <li class="fields">
+                    <label>
+                        <input type="checkbox"
+                               name="SendBeforeReceive"
+                               value="true"
+                               @(Model.SendBeforeReceive == true ? "checked" : "")
+                               style="width:25px;height:25px" />
+                        هل تم إرسال جهاز للفرع قبل استلام الجهاز الذي به مشكلة؟
+                    </label>
+                </li>
+
+
+                <li class="fields" id="VDeviceType">
+                    <label>الجهاز المرسل</label>
+                    <select class="FilterSelect form-control" asp-for="DeviceStatus">
+                        <option value="0">اختر</option>
+                        <option value="1">جديد</option>
+                        <option value="2">مستعمل</option>
+                    </select>
+                </li>
+
+                <li class="fields">
+                    <label for="ItemStatus">حالة الجهاز</label>
+                    <select class="FilterSelect form-control" asp-for="ItemStatus" id="ItemStatus">
+                        <option value="0">بحاجة للصيانة وتوجد بالفرع</option>
+                        <option value="1">تم الإرسال للإدارة</option>
+                        <option value="2">تم الاستلام من الإدارة</option>
+                        <option value="3">تم إلغاء الطلب من الفرع</option>
+                        <option value="4">تم إرسال الجهاز إلي الفرع</option>
+                        <option value="5">تم إرسال بديل إلي الفرع</option>
+                        <option value="6">تم إرسال الجهاز إلي حركة الإداره</option>
+                        <option value="7">تم إرسال بديل إلي حركة الإداره</option>
+                        <option value="8">تم إرسال الجهاز إلي حركة المصنع</option>
+                        <option value="9">تم إرسال بديل إلي حركة المصنع</option>
+                    </select>
+                </li>
+            </ul>
+
+            <button type="submit" class="btn btn-primary">💾 حفظ التعديلات</button>
+        </form>
+    </div>
+
+    <script src="~/js/jquery-3.6.0.min.js"></script>
+    <script>
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" && event.target.tagName !== "TEXTAREA") {
+                event.preventDefault();
+                return false;
+            }
+        });
+
+
+        $(document).ready(function () {
+            var role = '@ViewBag.Role';
+                        var currentStatus = $('#ItemStatus').val(); // الحالة الحالية
+        if (role === 'AK' || role === 'FullAccess' ||role=="IT")
+            {
+                // IT / FullAccess → تعطيل حالات الفرع
+        $('#ItemStatus option').each(function () {
+            var val = $(this).val();
+            var text = $(this).text();
+
+            // لا تعطل الحالة المختارة الحالية
+            if (val === currentStatus) return;
+
+            if (val === '0' || val === '1' || val === '2' || val === '3') {
+                $(this)
+                    .prop('disabled', true)
+                    .text(text + ' (خاص بالفرع)');
+            }
+        });
+                            $('#VDeviceType').show();
+            }
+            else
+            {
+                 $('#VDeviceType').hide();
+        // AK → تعطيل حالات الدعم الفني فقط
+                $('#ItemStatus option').each(function () {
+                    var val = $(this).val();
+                    var text = $(this).text();
+
+                    // لا تعطل الحالة المختارة الحالية
+                    if (val === currentStatus) return;
+
+                    if (val === '4' || val === '5' || val === '6' || val === '7' || val === '8' || val === '9') {
+                        $(this)
+                            .prop('disabled', true)
+                            .text(text + ' (خاص بالدعم الفني)');
+                    }
+                });
+            }
+
+        });
+    </script>
+
+    <!-- Select2 JS -->
+    <script src="/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Initialize Select2
+            $('.select2').select2({
+                placeholder: 'Select a source',
+                allowClear: true,
+                width: '100%'
+            });
+
+            // Focus on the search input when dropdown opens
+            $(document).on('select2:open', () => {
+                setTimeout(() => {
+                    document.querySelector('.select2-container--open .select2-search__field').focus();
+                }, 0);
+            });
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+
+            function isSendStatus(status) {
+                return status >= 4 && status <= 9;
+            }
+
+            $('#myForm').on('submit', function (e) {
+
+                var itemStatus = parseInt($('#ItemStatus').val());
+                var deviceStatus = parseInt($('[name="DeviceStatus"]').val());
+
+                if (isSendStatus(itemStatus)) {
+
+                    if (!deviceStatus || deviceStatus === 0) {
+                        e.preventDefault();
+
+                        alert('⚠️ يجب تحديد نوع الجهاز المرسل (جديد / مستعمل) قبل الحفظ');
+
+                        $('[name="DeviceStatus"]').focus();
+                        return false;
+                    }
+                }
+            });
+
+            // تحسين UX: لو غير ItemStatus
+            $('#ItemStatus').on('change', function () {
+                var status = parseInt($(this).val());
+
+                if (isSendStatus(status)) {
+                    $('#VDeviceType').show();
+                } else {
+                    $('#VDeviceType').hide();
+                    $('[name="DeviceStatus"]').val('0');
+                }
+            });
+
+        });
+    </script>
+
+</body>
+</html>

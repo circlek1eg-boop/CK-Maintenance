@@ -1,0 +1,87 @@
+﻿@model CK_Maintenance.Models.TopSoft.CkMaintItem
+@{
+        Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+    <div class="page-header mb-3">
+        <h2>✏️ تعديل جهاز</h2>
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="card shadow-sm p-4">
+
+        <form id="myForm"
+              asp-action="UpdateItemCode"
+              asp-controller="Item"
+              method="post">
+
+            <input type="hidden" asp-for="Serial" />
+
+            <div class="row g-3">
+
+                <!-- CODE -->
+                <div class="col-md-4">
+                    <label asp-for="Code" class="form-label">الكود</label>
+
+                    <input asp-for="Code"
+                           class="form-control"
+                           readonly />
+                </div>
+
+                <!-- ITEM NAME -->
+                <div class="col-md-4">
+                    <label asp-for="Name" class="form-label">إسم الجهاز</label>
+
+                    <input asp-for="Name"
+                           class="form-control"
+                           required />
+                </div>
+
+                <!-- SERIAL NUMBER -->
+                <div class="col-md-4">
+                    <label asp-for="SerialNumber" class="form-label">
+                        Serial Number
+                    </label>
+
+                    <input asp-for="SerialNumber"
+                           class="form-control" />
+                </div>
+
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="d-flex gap-2 mt-4 flex-wrap">
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    <i class="fa fa-save"></i>
+                    تعديل
+                </button>
+
+                <a asp-controller="Item"
+                   asp-action="GetAllItemCodes"
+                   class="btn btn-secondary">
+
+                    <i class="fa fa-list"></i>
+                    عرض الكل
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+@section Scripts {
+    <script>
+        document.getElementById("myForm").addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault(); // Prevent form submission
+            }
+        });
+    </script>
+}
