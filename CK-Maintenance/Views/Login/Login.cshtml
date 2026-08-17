@@ -7,281 +7,1098 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CK Tickets System</title>
+
+    <title>CK Maintenance System</title>
 
     <link href="/css/lib/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/lib/bootstrap-icons.css">
-    <link rel="stylesheet" href="/css/lib/bootstrap.min.css">
     <link href="/css/login.css" rel="stylesheet">
 
+    <style>
+        :root {
+            --maintenance-primary: #ff8a00;
+            --maintenance-primary-dark: #e66f00;
+            --maintenance-dark: #07111f;
+            --maintenance-dark-2: #0c1b2e;
+            --maintenance-card: rgba(13, 29, 48, 0.88);
+            --maintenance-text: #f4f7fb;
+            --maintenance-muted: #91a0b5;
+            --maintenance-success: #22c55e;
+            --maintenance-border: rgba(255,255,255,.09);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: radial-gradient(circle at 15% 20%, rgba(255,138,0,.12), transparent 30%), radial-gradient(circle at 85% 80%, rgba(0,151,255,.10), transparent 30%), var(--maintenance-dark);
+            color: var(--maintenance-text);
+            overflow-x: hidden;
+        }
+
+        .maintenance-wrapper {
+            min-height: 100vh;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* =========================
+                   BACKGROUND
+                ========================== */
+
+        .background-grid {
+            position: absolute;
+            inset: 0;
+            opacity: .18;
+            background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+
+        .glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+        }
+
+        .glow-one {
+            width: 350px;
+            height: 350px;
+            background: rgba(255,138,0,.10);
+            top: -100px;
+            left: -100px;
+        }
+
+        .glow-two {
+            width: 400px;
+            height: 400px;
+            background: rgba(0,119,255,.08);
+            bottom: -150px;
+            right: -100px;
+        }
+
+        /* =========================
+                   LEFT SIDE
+                ========================== */
+
+        .maintenance-info {
+            width: 56%;
+            min-height: 100vh;
+            padding: 65px 8%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .system-badge {
+            width: fit-content;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 16px;
+            border: 1px solid rgba(255,138,0,.3);
+            background: rgba(255,138,0,.08);
+            border-radius: 30px;
+            color: #ffad4d;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 28px;
+        }
+
+            .system-badge i {
+                font-size: 16px;
+            }
+
+        .maintenance-title {
+            font-size: clamp(42px, 5vw, 72px);
+            line-height: 1.02;
+            font-weight: 800;
+            margin: 0;
+            max-width: 700px;
+        }
+
+            .maintenance-title span {
+                color: var(--maintenance-primary);
+            }
+
+        .maintenance-description {
+            max-width: 650px;
+            margin-top: 22px;
+            color: var(--maintenance-muted);
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        /* =========================
+                   FEATURES
+                ========================== */
+
+        .maintenance-features {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(180px, 1fr));
+            gap: 13px;
+            margin-top: 35px;
+            max-width: 600px;
+        }
+
+        .feature-card {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 15px 17px;
+            background: rgba(255,255,255,.035);
+            border: 1px solid var(--maintenance-border);
+            border-radius: 13px;
+            transition: .25s ease;
+        }
+
+            .feature-card:hover {
+                transform: translateY(-3px);
+                border-color: rgba(255,138,0,.35);
+                background: rgba(255,138,0,.06);
+            }
+
+        .feature-icon {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            background: rgba(255,138,0,.10);
+            color: var(--maintenance-primary);
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .feature-content strong {
+            display: block;
+            font-size: 14px;
+            color: #fff;
+        }
+
+        .feature-content small {
+            color: var(--maintenance-muted);
+            font-size: 11px;
+        }
+
+        /* =========================
+                   SYSTEM STATUS
+                ========================== */
+
+        .system-status {
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #aebbd0;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            background: var(--maintenance-success);
+            border-radius: 50%;
+            box-shadow: 0 0 0 5px rgba(34,197,94,.10), 0 0 15px rgba(34,197,94,.5);
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0%, 100%
+
+        {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: .45;
+        }
+
+        }
+
+        /* =========================
+                   LOGIN SIDE
+                ========================== */
+
+        .login-section {
+            width: 44%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 460px;
+            padding: 42px;
+            border-radius: 24px;
+            background: var(--maintenance-card);
+            border: 1px solid var(--maintenance-border);
+            box-shadow: 0 30px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+            backdrop-filter: blur(18px);
+        }
+
+        .login-logo {
+            width: 65px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient( 135deg, var(--maintenance-primary), var(--maintenance-primary-dark) );
+            border-radius: 18px;
+            color: white;
+            font-size: 30px;
+            margin-bottom: 22px;
+            box-shadow: 0 12px 30px rgba(255,138,0,.22);
+        }
+
+        .login-title {
+            font-size: 29px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .login-subtitle {
+            color: var(--maintenance-muted);
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        /* =========================
+                   INPUTS
+                ========================== */
+
+        .input-group-custom {
+            position: relative;
+            margin-bottom: 17px;
+        }
+
+            .input-group-custom > i {
+                position: absolute;
+                left: 17px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #77869b;
+                font-size: 18px;
+                z-index: 2;
+            }
+
+            .input-group-custom input {
+                width: 100%;
+                height: 56px;
+                border-radius: 13px;
+                border: 1px solid rgba(255,255,255,.08);
+                background: rgba(0,0,0,.18);
+                color: white;
+                outline: none;
+                padding: 0 48px;
+                font-size: 14px;
+                transition: .2s;
+            }
+
+                .input-group-custom input::placeholder {
+                    color: #6f7e92;
+                }
+
+                .input-group-custom input:focus {
+                    border-color: rgba(255,138,0,.65);
+                    box-shadow: 0 0 0 4px rgba(255,138,0,.08);
+                }
+
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #718096;
+            font-size: 18px;
+            z-index: 3;
+        }
+
+            .password-toggle:hover {
+                color: var(--maintenance-primary);
+            }
+
+        /* =========================
+                   OPTIONS
+                ========================== */
+
+        .login-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 5px 0 23px;
+            font-size: 12px;
+        }
+
+        .remember {
+            color: #91a0b5;
+            cursor: pointer;
+        }
+
+            .remember input {
+                accent-color: var(--maintenance-primary);
+                margin-right: 5px;
+            }
+
+        .forgot-link {
+            color: #ff9d2f;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .forgot-link:hover {
+                color: #ffb45e;
+            }
+
+        /* =========================
+                   LOGIN BUTTON
+                ========================== */
+
+        .login-button {
+            width: 100%;
+            height: 56px;
+            border: none;
+            border-radius: 13px;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            background: linear-gradient( 135deg, var(--maintenance-primary), var(--maintenance-primary-dark) );
+            box-shadow: 0 10px 25px rgba(255,138,0,.18);
+            transition: .25s;
+        }
+
+            .login-button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 14px 30px rgba(255,138,0,.27);
+            }
+
+            .login-button:disabled {
+                opacity: .7;
+                transform: none;
+            }
+
+        /* =========================
+                   SIGNUP
+                ========================== */
+
+        .signup {
+            text-align: center;
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,.06);
+            color: #78869a;
+            font-size: 12px;
+        }
+
+            .signup a {
+                color: #ff9d2f;
+                text-decoration: none;
+                font-weight: 700;
+                margin-left: 4px;
+            }
+
+                .signup a:hover {
+                    color: #ffb45e;
+                }
+
+        .footer {
+            text-align: center;
+            color: #59677a;
+            font-size: 10px;
+            margin-top: 25px;
+        }
+
+        /* =========================
+                   MODAL
+                ========================== */
+
+        .forgot-box {
+            background: #0d1d30;
+            color: white;
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 18px;
+        }
+
+            .forgot-box .modal-header {
+                border-bottom-color: rgba(255,255,255,.08);
+            }
+
+            .forgot-box .modal-footer {
+                border-top-color: rgba(255,255,255,.08);
+            }
+
+            .forgot-box .btn-close {
+                filter: invert(1);
+            }
+
+            .forgot-box .form-control {
+                background: rgba(0,0,0,.2);
+                color: white;
+                border-color: rgba(255,255,255,.1);
+            }
+
+                .forgot-box .form-control:focus {
+                    background: rgba(0,0,0,.25);
+                    color: white;
+                    border-color: var(--maintenance-primary);
+                    box-shadow: none;
+                }
+
+        /* =========================
+                   RESPONSIVE
+                ========================== */
+
+        @@media (max-width: 900px) {
+            .maintenance-wrapper
+
+        {
+            flex-direction: column;
+        }
+
+        .maintenance-info {
+            width: 100%;
+            min-height: auto;
+            padding: 45px 30px 25px;
+        }
+
+        .login-section {
+            width: 100%;
+            min-height: auto;
+            padding: 25px 20px 45px;
+        }
+
+        .maintenance-title {
+            font-size: 42px;
+        }
+
+        .maintenance-description {
+            font-size: 14px;
+        }
+
+        }
+
+        @@media (max-width: 500px) {
+            .maintenance-features
+
+        {
+            grid-template-columns: 1fr;
+        }
+
+        .maintenance-info {
+            padding: 35px 20px 20px;
+        }
+
+        .login-section {
+            padding: 20px;
+        }
+
+        .login-card {
+            padding: 30px 22px;
+        }
+
+        .maintenance-title {
+            font-size: 36px;
+        }
+
+        }
+    </style>
 </head>
 
 <body>
 
-    <div class="ck-app-wrapper">
-        <div class="ck-hero">
-            <!-- ANIMATED BACKGROUND -->
-            <div class="ck-bg"></div>
+    <div class="maintenance-wrapper">
 
-            <!-- LEFT INFO PANEL (Optimized for Sales, Reports, & Stock Overview) -->
-            <div class="ck-info">
-                <div class="ck-badge">
-                    CIRCLE K ENTERPRISE SUITE
-                </div>
+        <div class="background-grid"></div>
+        <div class="glow glow-one"></div>
+        <div class="glow glow-two"></div>
 
-                <div class="sticker st1">📊 Sales Dashboard</div>
-                <div class="sticker st2">📈 Reports & Analytics</div>
-                <div class="sticker st3">📦 Stock Inventory</div>
+        <!-- =========================
+             INFORMATION SECTION
+        ========================== -->
 
-                <div class="status">
-                    <div class="dot"></div>
-                    System Online - CK Core DB
-                </div>
+        <section class="maintenance-info">
 
-                <div class="ck-icons">
-                    <div class="ck-icon-card">
-                        🏪
-                        <span>POS / Sales</span>
-                    </div>
-                    <div class="ck-icon-card">
-                        📑
-                        <span>Reports</span>
-                    </div>
-                    <div class="ck-icon-card">
-                        📦
-                        <span>Stock</span>
-                    </div>
-                </div>
+            <div class="system-badge">
+                <i class="bi bi-tools"></i>
+                CK MAINTENANCE PLATFORM
             </div>
 
-            <!-- LOGIN CARD -->
-            <div class="ck-login">
-                <div class="glass-card">
-                    <div class="ck-login-title">
-                        Welcome to Circle K
+            <h1 class="maintenance-title">
+                Keep Every Branch
+                <span>Running.</span>
+            </h1>
+
+            <p class="maintenance-description">
+                Centralized maintenance and technical support platform
+                for managing service requests, equipment, preventive maintenance
+                and branch support operations.
+            </p>
+
+            <div class="maintenance-features">
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-ticket-detailed"></i>
                     </div>
 
-                    <!-- Form targeting LoginController -->
-                    <form id="loginForm" asp-controller="Login" asp-action="Login" method="post">
+                    <div class="feature-content">
+                        <strong>Maintenance Tickets</strong>
+                        <small>Track and resolve service requests</small>
+                    </div>
+                </div>
 
-                        <div class="input-box">
-                            <i class="bi bi-person"></i>
-                            <input type="text" name="username" placeholder="Username" required autocomplete="username" />
-                        </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-cpu"></i>
+                    </div>
 
-                        <div class="input-box password">
-                            <i class="bi bi-lock"></i>
-                            <input type="password" id="passwordInput" name="password" placeholder="Password" required autocomplete="current-password" />
-                            <span onclick="togglePassword()">👁</span>
-                        </div>
+                    <div class="feature-content">
+                        <strong>Assets & Equipment</strong>
+                        <small>Monitor branch equipment</small>
+                    </div>
+                </div>
 
-                        <div class="options">
-                            <label>
-                                <input type="checkbox" name="rememberMe" value="true" />
-                                Remember
-                            </label>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
 
-                            <a style="color:var(--ck-primary)" href="javascript:void(0)" onclick="openForgotModal()">
-                                Forgot Password?
-                            </a>
-                        </div>
+                    <div class="feature-content">
+                        <strong>Preventive Maintenance</strong>
+                        <small>Plan scheduled maintenance</small>
+                    </div>
+                </div>
 
-                        <button type="submit" class="login-btn" id="loginBtn">
-                            Access System
-                        </button>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-building-gear"></i>
+                    </div>
 
-                    </form>
+                    <div class="feature-content">
+                        <strong>Branch Support</strong>
+                        <small>Centralized technical support</small>
+                    </div>
+                </div>
 
-                    <!-- SIGN UP LINK -->
-                    <div class="options" style="justify-content:center; margin-top:15px; gap:6px;">
-                        
-                        <a style="color:var(--ck-primary); font-weight:bold;" asp-controller="Login" asp-action="SignUp">
-                            Create new account
+            </div>
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+                Maintenance Core Online
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             LOGIN SECTION
+        ========================== -->
+
+        <section class="login-section">
+
+            <div class="login-card">
+
+                <div class="login-logo">
+                    <i class="bi bi-tools"></i>
+                </div>
+
+                <div class="login-title">
+                    Welcome Back
+                </div>
+
+                <div class="login-subtitle">
+                    Sign in to access the CK Maintenance System
+                </div>
+
+
+                <form id="loginForm"
+                      asp-controller="Login"
+                      asp-action="Login"
+                      method="post">
+
+                    <!-- USERNAME -->
+
+                    <div class="input-group-custom">
+
+                        <i class="bi bi-person"></i>
+
+                        <input type="text"
+                               name="username"
+                               placeholder="Username"
+                               required
+                               autocomplete="username" />
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+
+                    <div class="input-group-custom">
+
+                        <i class="bi bi-lock"></i>
+
+                        <input type="password"
+                               id="passwordInput"
+                               name="password"
+                               placeholder="Password"
+                               required
+                               autocomplete="current-password" />
+
+                        <span class="password-toggle"
+                              onclick="togglePassword()">
+
+                            <i id="passwordIcon"
+                               class="bi bi-eye"></i>
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- OPTIONS -->
+
+                    <div class="login-options">
+
+                        <label class="remember">
+
+                            <input type="checkbox"
+                                   name="rememberMe"
+                                   value="true" />
+
+                            Remember me
+
+                        </label>
+
+
+                        <a class="forgot-link"
+                           href="javascript:void(0)"
+                           onclick="openForgotModal()">
+
+                            Forgot Password?
+
                         </a>
+
                     </div>
 
-                    <div class="footer">
-                        Circle K Enterprise Solution © 2026
-                    </div>
+
+                    <!-- LOGIN BUTTON -->
+
+                    <button type="submit"
+                            class="login-button"
+                            id="loginBtn">
+
+                        <i class="bi bi-box-arrow-in-right me-1"></i>
+                        Access Maintenance System
+
+                    </button>
+
+                </form>
+
+
+                <!-- SIGN UP -->
+
+                <div class="signup">
+
+                    Don't have an account?
+
+                    <a asp-controller="Login"
+                       asp-action="SignUp">
+
+                        Create new account
+
+                    </a>
+
                 </div>
-            </div>
-        </div>
 
-        <!-- Forgot Password Modal -->
-        <div class="modal fade" id="forgotModal" tabindex="-1" aria-labelledby="forgotModalLabel" aria-hidden="true">
+
+                <div class="footer">
+                    CK Maintenance Solution © 2026
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             FORGOT PASSWORD MODAL
+        ========================== -->
+
+        <div class="modal fade"
+             id="forgotModal"
+             tabindex="-1"
+             aria-labelledby="forgotModalLabel"
+             aria-hidden="true">
+
             <div class="modal-dialog modal-dialog-centered">
+
                 <div class="modal-content forgot-box">
 
                     <div class="modal-header">
-                        <h5 class="modal-title" id="forgotModalLabel">
-                            <i class="fa fa-unlock-alt"></i> استعادة كلمة المرور
+
+                        <h5 class="modal-title"
+                            id="forgotModalLabel">
+
+                            <i class="bi bi-key me-2"></i>
+                            استعادة كلمة المرور
+
                         </h5>
-                        <button type="button" class="btn-close" onclick="closeForgotModal()"></button>
+
+                        <button type="button"
+                                class="btn-close"
+                                onclick="closeForgotModal()">
+                        </button>
+
                     </div>
 
+
                     <div class="modal-body text-center">
-                        <p class="text-muted">
-                            أدخل بريدك الإلكتروني المسجل لدينا وسنرسل لك بيانات الدخول
+
+                        <p class="text-secondary">
+                            أدخل بريدك الإلكتروني المسجل لدينا
+                            لاستعادة بيانات الدخول
                         </p>
 
                         <input type="email"
                                id="forgotEmail"
                                class="form-control text-center"
                                placeholder="example@mail.com" />
+
                     </div>
 
+
                     <div class="modal-footer justify-content-center">
-                        <button type="button" class="btn btn-secondary" onclick="closeForgotModal()">إلغاء</button>
-                        <button type="button" class="btn btn-danger" onclick="sendForgot()">
-                            <i class="fa fa-paper-plane"></i> إرسال
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                onclick="closeForgotModal()">
+
+                            إلغاء
+
                         </button>
+
+                        <button type="button"
+                                class="btn btn-warning"
+                                onclick="sendForgot()">
+
+                            <i class="bi bi-send me-1"></i>
+                            إرسال
+
+                        </button>
+
                     </div>
 
                 </div>
+
             </div>
+
         </div>
+
     </div>
+
+
     <script src="/js/lib/jquery-3.6.0.min.js"></script>
     <script src="/js/lib/sweetalert2@11.js"></script>
-    <script src="~/js/site.js"></script>
     <script src="/js/lib/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js"></script>
+
+
     <script>
+
+        /* =========================
+           LOGIN MESSAGES
+        ========================== */
+
         $(document).ready(function () {
-        var Usererror = "@Html.Raw(ViewBag.Usererror ?? "")";
-        var Emptydata = "@Html.Raw(ViewBag.Emptydata ?? "")";
-        var u = "@Html.Raw(ViewBag.u ?? "")";
-        var NoRole = "@Html.Raw(ViewBag.NoRole ?? "")";
-        var SignUpSuccess = "@Html.Raw(TempData["SignUpSuccess"] ?? "")";
-        var SignUpError = "@Html.Raw(TempData["SignUpError"] ?? "")";
 
-        console.log("Usererror is: [" + Usererror + "]");
-        console.log("Emptydata is: [" + Emptydata + "]");
+            var Usererror = "@Html.Raw(ViewBag.Usererror ?? "")";
+            var Emptydata = "@Html.Raw(ViewBag.Emptydata ?? "")";
+            var u = "@Html.Raw(ViewBag.u ?? "")";
+            var NoRole = "@Html.Raw(ViewBag.NoRole ?? "")";
 
-        if (Usererror === "V") {
-        Swal.fire({
-        icon: "error",
-        title: "Wrong Data",
-        text: "خطأ في إسم المستخدم أو كلمة السر",
-        timer: 5500
+            var SignUpSuccess =
+                "@Html.Raw(TempData["SignUpSuccess"] ?? "")";
+
+            var SignUpError =
+                "@Html.Raw(TempData["SignUpError"] ?? "")";
+
+
+            if (Usererror === "V") {
+
+                Swal.fire({
+                    icon: "error",
+                    title: "Wrong Data",
+                    text: "خطأ في إسم المستخدم أو كلمة السر",
+                    timer: 5500
+                });
+
+            }
+
+            else if (NoRole === "V") {
+
+                Swal.fire({
+                    icon: "warning",
+                    title: "Access Denied",
+                    text: "عذراً، ليس لديك صلاحية للدخول إلى هذا النظام.",
+                    confirmButtonColor: "#ff8a00",
+                    timer: 7000
+                });
+
+            }
+
+            else if (Emptydata === "V") {
+
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    text: "Please input your Username and Password!",
+                    timer: 5500
+                });
+
+            }
+
+            else if (SignUpSuccess) {
+
+                Swal.fire({
+                    icon: "success",
+                    title: "تم بنجاح",
+                    text: SignUpSuccess,
+                    timer: 5500
+                });
+
+            }
+
+            else if (SignUpError) {
+
+                Swal.fire({
+                    icon: "error",
+                    title: "خطأ",
+                    text: SignUpError,
+                    timer: 5500
+                });
+
+            }
+
+
+            if (u === "u") {
+
+                Swal.fire({
+                    title: "لقد تم تغيير كلمة السر بنجاح",
+                    text: "سجل بكلمة السر الجديده",
+                    icon: "success",
+                    timer: 6500
+                });
+
+            }
+
         });
-        }
-        else if (NoRole === "V") {
-        Swal.fire({
-        icon: "warning",
-        title: "Access Denied",
-        text: "عذراً، ليس لديك صلاحية للدخول إلى هذا النظام. يرجى التواصل مع الإدارة.",
-        confirmButtonColor: "#ff3b3b",
-        timer: 7000
-        });
-        }
-        else if (Emptydata === "V") {
-        Swal.fire({
-        icon: "error",
-        title: "Oops...",
-        text: "Please input your Username and Password!",
-        timer: 5500
-        });
-        }
-        else if (SignUpSuccess) {
-        Swal.fire({
-        icon: "success",
-        title: "تم بنجاح",
-        text: SignUpSuccess,
-        timer: 5500
-        });
-        }
-        else if (SignUpError) {
-        Swal.fire({
-        icon: "error",
-        title: "خطأ",
-        text: SignUpError,
-        timer: 5500
-        });
+
+
+        /* =========================
+           PASSWORD
+        ========================== */
+
+        function togglePassword() {
+
+            const input =
+                document.getElementById("passwordInput");
+
+            const icon =
+                document.getElementById("passwordIcon");
+
+
+            if (input.type === "password") {
+
+                input.type = "text";
+
+                icon.classList.remove("bi-eye");
+                icon.classList.add("bi-eye-slash");
+
+            }
+            else {
+
+                input.type = "password";
+
+                icon.classList.remove("bi-eye-slash");
+                icon.classList.add("bi-eye");
+
+            }
+
         }
 
-        if (u === "u") {
-        Swal.fire({
-        title: "لقد تم تغيير كلمة السر بنجاح",
-        text: "سجل بكلمة السر الجديده",
-        icon: "success",
-        timer: 6500
-        });
-        }
-        });
-    </script>
-    <script>
+
+        /* =========================
+           LOGIN LOADING
+        ========================== */
+
+        document
+            .getElementById("loginForm")
+            .addEventListener("submit", function () {
+
+                const btn =
+                    document.getElementById("loginBtn");
+
+                btn.innerHTML = `
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    Signing in...
+                `;
+
+                btn.disabled = true;
+
+            });
+
+
+        /* =========================
+           FORGOT PASSWORD
+        ========================== */
+
         function openForgotModal() {
-        var myModal = new bootstrap.Modal(document.getElementById('forgotModal'), {
-        keyboard: false
-        });
-        myModal.show();
+
+            var myModal =
+                new bootstrap.Modal(
+                    document.getElementById("forgotModal"),
+                    {
+                        keyboard: false
+                    }
+                );
+
+            myModal.show();
+
         }
+
 
         function closeForgotModal() {
-        var myModal = bootstrap.Modal.getInstance(document.getElementById('forgotModal'));
-        myModal.hide();
+
+            var modalElement =
+                document.getElementById("forgotModal");
+
+            var myModal =
+                bootstrap.Modal.getInstance(modalElement);
+
+            if (myModal) {
+                myModal.hide();
+            }
+
         }
+
 
         function sendForgot() {
-        var email = $('#forgotEmail').val().trim();
 
-        var emailPattern = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+            var email =
+                $("#forgotEmail").val().trim();
 
-        if (!email) {
-        Swal.fire("خطأ", "من فضلك أدخل البريد الإلكتروني", "error");
-        return;
+
+            var emailPattern =
+                /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+
+
+            if (!email) {
+
+                Swal.fire(
+                    "خطأ",
+                    "من فضلك أدخل البريد الإلكتروني",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            if (!emailPattern.test(email)) {
+
+                Swal.fire(
+                    "خطأ",
+                    "صيغة الإيميل غير صحيحة",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            Swal.fire({
+
+                title: "جاري الإرسال...",
+
+                allowOutsideClick: false,
+
+                didOpen: () => {
+
+                    Swal.showLoading();
+
+                }
+
+            });
+
+
+            $.ajax({
+
+                url: "/Login/ForgotPassword",
+
+                type: "POST",
+
+                data: {
+                    email: email
+                },
+
+                success: function (res) {
+
+                    Swal.close();
+
+                    if (res.success) {
+
+                        Swal.fire(
+                            "تم",
+                            res.message,
+                            "success"
+                        );
+
+                    }
+                    else {
+
+                        Swal.fire(
+                            "خطأ",
+                            res.message,
+                            "error"
+                        );
+
+                    }
+
+                },
+
+                error: function () {
+
+                    Swal.close();
+
+                    Swal.fire(
+                        "خطأ",
+                        "فشل الإرسال",
+                        "error"
+                    );
+
+                }
+
+            });
+
         }
 
-        if (!emailPattern.test(email)) {
-        Swal.fire("خطأ", "صيغة الإيميل غير صحيحة", "error");
-        return;
-        }
-
-        Swal.fire({
-        title: 'جاري الإرسال...',
-        allowOutsideClick: false,
-        didOpen: () => Swal.showLoading()
-        });
-
-        $.ajax({
-        url: '/Login/ForgotPassword',
-        type: 'POST',
-        data: { email: email },
-        success: function (res) {
-        Swal.close();
-
-        if (res.success) {
-        Swal.fire("تم", res.message, "success");
-        } else {
-        Swal.fire("خطأ", res.message, "error");
-        }
-        },
-        error: function () {
-        Swal.close();
-        Swal.fire("خطأ", "فشل الإرسال", "error");
-        }
-        });
-        }
-    </script>
-    <script>
-        function togglePassword() {
-        const input = document.getElementById("passwordInput");
-        const icon = document.querySelector(".toggle-password i");
-
-        if (input.type === "password") {
-        input.type = "text";
-        icon.classList.replace("bi-eye", "bi-eye-slash");
-        } else {
-        input.type = "password";
-        icon.classList.replace("bi-eye-slash", "bi-eye");
-        }
-        }
-
-        document.getElementById("loginForm").addEventListener("submit", function () {
-        const btn = document.getElementById("loginBtn");
-        btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Logging...`;
-        btn.disabled = true;
-        });
     </script>
 
 </body>

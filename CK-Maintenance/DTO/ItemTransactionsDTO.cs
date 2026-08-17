@@ -43,16 +43,17 @@ left join Storeuser Store on Store.Username=ItemTrans.BranchName ";
 
     
     public string RptDeviceTransaction = @"
- select store.Server IP, AllowMaint,Comment,  Problem,DeviceStatus,
- ItemTrans.CategoryId CategoryIdTrans,FilePath,PhoneNumber,Item.Serial ItemCode,Item.Code ItemCode2,Item.Name ItemName,Item.SerialNumber SerialNumber,
+  select ItemTrans.ItemSerial, store.Server IP, AllowMaint,Comment,  Problem,DeviceStatus,
+ Category.CategoryId CategoryIdTrans,FilePath,PhoneNumber,Probtype.RequestTypeId ItemCode,Probtype.Name ItemName,'' SerialNumber,
 ItemTrans.Serial TransactionsCode,ItemTrans.Code TransactionsCode2,ItemTrans.Createdby,TransDate,ItemTrans.CreatedDateTime,ItemTrans.UpdatedDateTime,BranchName,
 ItemStatus ItStatus, ItemStatus, Updatedby, store.AssignedEmployee Employee,Arrived
 
 from  CK_Maint_TicketsTrans ItemTrans 
-left join (
-                    select  RequestTypeId Serial, Name,''SerialNumber,''Code,CategoryId
-                     FROM CK_Maint_ProblemTypes
-                     ) Item on Item.Serial=ItemTrans.ItemSerial and Item.CategoryId=ItemTrans.CategoryId
+
+                     left join  CK_Maint_ProblemTypes Probtype on Probtype.RequestTypeId=ItemTrans.ItemSerial 
+                     and  Probtype.RequestTypeId=ItemTrans.ItemSerial
+inner join  CK_Maint_Categories Category
+on Category.CategoryId=Probtype.CategoryId
 left join Storeuser Store on Store.Username=ItemTrans.BranchName ";
 
     }

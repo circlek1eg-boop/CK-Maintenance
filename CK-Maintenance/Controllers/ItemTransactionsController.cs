@@ -581,61 +581,60 @@ namespace CK_Maintenance.Controllers
                 return View(ItemTransactions);
             }
 
-            if (string.IsNullOrWhiteSpace(ItemTransactions.Problem))
-            {
-                TempData["Error"] = "يرجى كتابة وصف المشكلة";
-                await PopulateViewBags();
-                return View(ItemTransactions);
-            }
-            ItemTransactions.CategoryId = 0;
-            ItemTransactions.ItemSerial = 0;
+            //if (string.IsNullOrWhiteSpace(ItemTransactions.Problem))
+            //{
+            //    TempData["Error"] = "يرجى كتابة وصف المشكلة";
+            //    await PopulateViewBags();
+            //    return View(ItemTransactions);
+            //}
+            //ItemTransactions.CategoryId = 0;
+            //ItemTransactions.ItemSerial = 0;
             try
             {
                 await _ItemTransactionsRepo.AddItemTransactionsCodeAsync(ItemTransactions, username, SerialNum);
-                var ticket = _ItemTransactionsRepo.GetTicketForEmail(ItemTransactions.Serial.ToString());
-                var tokens = GetFcmTokensForRoles("IT", "FullAccess");
+                //var ticket = _ItemTransactionsRepo.GetTicketForEmail(ItemTransactions.Serial.ToString());
+                //var tokens = GetFcmTokensForRoles("IT", "FullAccess");
                 
                 // =========================================================
                 // 🚀 إرسال التيكيت الجديدة فوراً عبر SignalR لكل المتصلين
                 // =========================================================
-                var newTicketData = new
-                {
-                    transactionsCode = ticket.TransactionsCode,
-                    createdDateTime = ticket.CreatedDateTime,
-                    branchName = ticket.BranchName,
-                    phoneNumber = ticket.PhoneNumber,
-                    problem = ticket.Problem,
-                    employee = ticket.Employee,
-                    itemName = ticket.ItemName,
-                    itemStatus = ticket.ItemStatus
-                };
-
-                await _hubContext.Clients.All.SendAsync("ReceiveNewTicket", newTicketData);
+                //var newTicketData = new
+                //{
+                //    transactionsCode = ticket.TransactionsCode,
+                //    createdDateTime = ticket.CreatedDateTime,
+                //    branchName = ticket.BranchName,
+                //    phoneNumber = ticket.PhoneNumber,
+                //    problem = ticket.Problem,
+                //    employee = ticket.Employee,
+                //    itemName = ticket.ItemName,
+                //    itemStatus = ticket.ItemStatus
+                //};
+               // await _hubContext.Clients.All.SendAsync("ReceiveNewTicket", newTicketData);
 
                 // ... باقي أجزاء الكود (الواتساب والإيميل) ...
 
                 TempData["SuccessMessage"] = "success";
-                var message = $@"
-📌 CK Ticket SYSTEM
+//                var message = $@"
+//📌 CK Ticket SYSTEM
 
-🎫 Ticket No: {ticket.TransactionsCode}
+//🎫 Ticket No: {ticket.TransactionsCode}
 
-📱 Phone: {ticket.PhoneNumber}
+//📱 Phone: {ticket.PhoneNumber}
 
-🏢 From: {ticket.BranchName}
+//🏢 From: {ticket.BranchName}
 
-🔧 About: {ticket.ItemName}
+//🔧 About: {ticket.ItemName}
 
-📝 Problem:
-{ticket.Problem}
+//📝 Problem:
+//{ticket.Problem}
 
-👨‍💻 Assigned Employee:
-{ticket.Employee}
+//👨‍💻 Assigned Employee:
+//{ticket.Employee}
 
-📅 Date: {ticket.CreatedDateTime:dd/MM/yyyy HH:mm}
+//📅 Date: {ticket.CreatedDateTime:dd/MM/yyyy HH:mm}
 
-Thank you.
-";
+//Thank you.
+//";
                 //var result = await _ultraMsg.SendWhatsApp(
                 //       "120363071769356604@g.us",   // بدون +
                 //       message
@@ -645,19 +644,19 @@ Thank you.
                 await Task.Delay(randomDelay);
 
                 // 3. رسالة الفرع المعدلة (مختصرة وآمنة من الفلترة)
-                var messageTouser = $@"
-✅ تم استلام طلبكم برقم #{ticket.TransactionsCode}
-🏢 العميل: {ticket.BranchName}
-👨‍💻 الفني المختص: {ticket.Employee}
+//                var messageTouser = $@"
+//✅ تم استلام طلبكم برقم #{ticket.TransactionsCode}
+//🏢 العميل: {ticket.BranchName}
+//👨‍💻 الفني المختص: {ticket.Employee}
 
-🔄 جاري المتابعة والعمل على المشكلة.
+//🔄 جاري المتابعة والعمل على المشكلة.
 
-📲 لمتابعة التفاصيل أو التحديثات افتح الرابط:
-https://192.168.1.208:1011/Login/Login
-";
+//📲 لمتابعة التفاصيل أو التحديثات افتح الرابط:
+//https://192.168.1.208:1011/Login/Login
+//";
 
 
-                SendSupportTicketEmail(ticket);
+//                SendSupportTicketEmail(ticket);
                 //if (!string.IsNullOrEmpty(ticket.PhoneNumber))
                 //{
                 //    var resultTouser = await _ultraMsg.SendWhatsApp(

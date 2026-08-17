@@ -162,7 +162,6 @@ namespace CK_Maintenance.Repo.ItemTransactions
                                 TransactionsCode = reader["TransactionsCode"]?.ToString(),
                                 TransactionsCode2 = reader["TransactionsCode2"]?.ToString(),
                                 ItemCode = reader["ItemCode"]?.ToString(),
-                                ItemCode2 = reader["ItemCode2"]?.ToString(),
                                 ItemName = reader["ItemName"]?.ToString(),
                                 SerialNumber = reader["SerialNumber"]?.ToString(),
 
@@ -275,7 +274,7 @@ namespace CK_Maintenance.Repo.ItemTransactions
                         si.TransactionsCode2 = test["TransactionsCode2"] == DBNull.Value ? "" : test["TransactionsCode2"].ToString();
                         si.TransDate = test["TransDate"] == DBNull.Value ? "" : Convert.ToDateTime(test["TransDate"]).ToString("yyyy-MM-dd");
                         si.ItemCode = test["ItemCode"] == DBNull.Value ? "" : test["ItemCode"].ToString();
-                        si.ItemCode2 = test["ItemCode2"] == DBNull.Value ? "" : test["ItemCode2"].ToString();
+                       // si.ItemCode2 = test["ItemCode2"] == DBNull.Value ? "" : test["ItemCode2"].ToString();
                         si.ItemName = test["ItemName"] == DBNull.Value ? string.Empty : test["ItemName"].ToString();
                         si.SerialNumber = test["SerialNumber"] == DBNull.Value ? "" : test["SerialNumber"].ToString();
                         si.Createdby = test["Createdby"] == DBNull.Value ? "" : test["Createdby"].ToString();
@@ -379,7 +378,7 @@ namespace CK_Maintenance.Repo.ItemTransactions
                         si.TransactionsCode2 = test["TransactionsCode2"] == DBNull.Value ? "" : test["TransactionsCode2"].ToString();
                         si.TransDate = test["TransDate"] == DBNull.Value ? "" : Convert.ToDateTime(test["TransDate"]).ToString("yyyy-MM-dd");
                         si.ItemCode = test["ItemCode"] == DBNull.Value ? "" : test["ItemCode"].ToString();
-                        si.ItemCode2 = test["ItemCode2"] == DBNull.Value ? "" : test["ItemCode2"].ToString();
+                       // si.ItemCode2 = test["ItemCode2"] == DBNull.Value ? "" : test["ItemCode2"].ToString();
                         si.ItemName = test["ItemName"] == DBNull.Value ? string.Empty : test["ItemName"].ToString();
                         si.SerialNumber = test["SerialNumber"] == DBNull.Value ? "" : test["SerialNumber"].ToString();
                         si.Createdby = test["Createdby"] == DBNull.Value ? "" : test["Createdby"].ToString();

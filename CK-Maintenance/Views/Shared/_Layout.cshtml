@@ -45,10 +45,10 @@
 
  
 
-        #VIndex {
+  /*       #VIndex {
             animation: glow 2s infinite;
             border-radius: 8px;
-        }
+        } */
 
         @@keyframes glow {
             0%,100%
@@ -81,26 +81,26 @@
             <button class="navbar-toggler" id="navbarToggle" aria-label="Toggle navigation">&#9776;</button>
 
             <div class="navbar-left" id="navbarLeft">
-                <div class="nav-item dropdown">
+               @*  <div class="nav-item dropdown">
                     <a href="#" class="nav-link" id="VDevices"> الأجهزه</a>
                     <div class="dropdown-menu">
                         <a asp-controller="Item" asp-action="CreateItemCode" class="dropdown-item" id="VItem">تعريف جهاز</a>
                         <a asp-controller="ItemTransactions" asp-action="Maint_ExchangeItems" class="dropdown-item" id="VMaint_ExchangeItems">تقرير صرف الأجهزه</a>
 
                     </div>
-                </div>
+                </div> *@
                 <div class="nav-item ">
                     <a asp-controller="ItemTransactions"
                        asp-action="Index"
                        id="VIndex"
-                       class="nav-link attention-link">
-                        طلبات الدعم الفني العامة
-                        <span class="arrow">➜</span>
-                    </a>
+                       class="nav-link ">
+                        طلبات الصيانه
+@*                         <span class="arrow">➜</span>
+ *@                    </a>
                 </div>
-                <div class="nav-item ">
+              @*   <div class="nav-item ">
                     <a asp-controller="ItemTransactions" asp-action="IndexMaint" id="VIndexMaint" class="nav-link"> طلبات الصيانه</a>
-                </div>
+                </div> *@
                 <div class="nav-item ">
                     <a href="/RequestType/RequestTypes" id="VRequestTypes" class="nav-link">أنواع الطلبات </a>
                 </div>

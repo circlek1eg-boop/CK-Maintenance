@@ -4,55 +4,425 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 <style>
-    #fileDiv .form-control {
-    background: #12121a;
-    border: 1px solid #27273a;
-    color: #ffffff;
-}
-/* لتنسيق زر "Choose File" الداخلي ليصبح متناسقاً */
-#fileDiv .form-control::-webkit-file-upload-button {
-    background: #f1173a;
-    color: white;
-    border: none;
-    padding: 4px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    margin-right: 10px;
-}
-</style>
-<div class="container-fluid">
+    :root {
+        --maintenance-primary: #ff8a00;
+        --maintenance-primary-dark: #e87500;
+        --maintenance-bg: #07111f;
+        --maintenance-card: #0d1d30;
+        --maintenance-input: #091626;
+        --maintenance-border: #243449;
+        --maintenance-text: #f4f7fb;
+        --maintenance-muted: #91a0b5;
+    }
 
-    <!-- HEADER -->
-    <div class="page-header mb-3">
-        <h2>🧾 طلب دعم فني </h2>
+    .support-page {
+        color: var(--maintenance-text);
+    }
+
+    /* =========================
+           PAGE HEADER
+        ========================== */
+
+    .support-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+
+    .support-header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .support-header-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,138,0,.12);
+        color: var(--maintenance-primary);
+        font-size: 22px;
+        border: 1px solid rgba(255,138,0,.18);
+    }
+
+    .support-header h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .support-header p {
+        margin: 4px 0 0;
+        color: var(--maintenance-muted);
+        font-size: 12px;
+    }
+
+    .ticket-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border-radius: 30px;
+        background: rgba(34,197,94,.08);
+        border: 1px solid rgba(34,197,94,.15);
+        color: #5ee48a;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+        .ticket-status .dot {
+            width: 7px;
+            height: 7px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(34,197,94,.7);
+        }
+
+
+    /* =========================
+           MAIN CARD
+        ========================== */
+
+    .support-card {
+        background: var(--maintenance-card);
+        border: 1px solid rgba(255,255,255,.07);
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 20px 50px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.025);
+    }
+
+
+    /* =========================
+           SECTION TITLE
+        ========================== */
+
+    .form-section-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        font-weight: 800;
+        color: #fff;
+    }
+
+        .form-section-title i {
+            color: var(--maintenance-primary);
+            font-size: 17px;
+        }
+
+
+    /* =========================
+           LABELS
+        ========================== */
+
+    .support-card .form-label {
+        color: #dce4ee;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+
+    /* =========================
+           INPUTS
+        ========================== */
+
+    .support-card .form-control,
+    .support-card .form-select {
+        background: var(--maintenance-input);
+        border: 1px solid var(--maintenance-border);
+        color: #fff;
+        min-height: 46px;
+        border-radius: 10px;
+        font-size: 13px;
+        transition: .2s;
+    }
+
+        .support-card .form-control::placeholder {
+            color: #627187;
+        }
+
+        .support-card .form-control:focus,
+        .support-card .form-select:focus {
+            background: #0b1a2d;
+            border-color: rgba(255,138,0,.65);
+            box-shadow: 0 0 0 3px rgba(255,138,0,.08);
+            color: white;
+        }
+
+
+    /* SELECT ARROW */
+
+    .support-card .form-select {
+        cursor: pointer;
+    }
+
+
+    /* =========================
+           FILE UPLOAD
+        ========================== */
+
+    #fileDiv .form-control {
+        background: var(--maintenance-input);
+        border: 1px dashed #34465d;
+        color: #fff;
+        padding: 6px;
+    }
+
+        #fileDiv .form-control::-webkit-file-upload-button {
+            background: var(--maintenance-primary);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+            #fileDiv .form-control::-webkit-file-upload-button:hover {
+                background: var(--maintenance-primary-dark);
+            }
+
+    #fileDiv .form-text {
+        color: #68788e !important;
+    }
+
+
+    /* =========================
+           PHONE
+        ========================== */
+
+    .phone-wrapper {
+        position: relative;
+    }
+
+        .phone-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #718198;
+            z-index: 2;
+        }
+
+        .phone-wrapper input {
+            padding-left: 42px;
+        }
+
+
+    /* =========================
+           REQUIRED
+        ========================== */
+
+    .required-star {
+        color: #ff5a5f;
+        margin-left: 3px;
+    }
+
+
+    /* =========================
+           ACTION BUTTONS
+        ========================== */
+
+    .support-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 28px;
+        padding-top: 22px;
+        border-top: 1px solid rgba(255,255,255,.06);
+    }
+
+    .btn-send-ticket {
+        min-width: 145px;
+        min-height: 45px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient( 135deg, var(--maintenance-primary), var(--maintenance-primary-dark) );
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: 0 8px 20px rgba(255,138,0,.15);
+        transition: .2s;
+    }
+
+        .btn-send-ticket:hover {
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(255,138,0,.25);
+        }
+
+    .btn-all-tickets {
+        min-height: 45px;
+        border-radius: 10px;
+        border: 1px solid #33465e;
+        background: rgba(255,255,255,.03);
+        color: #b9c5d5;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+        .btn-all-tickets:hover {
+            background: rgba(255,255,255,.07);
+            color: white;
+            border-color: #52677f;
+        }
+
+
+    /* =========================
+           INFO BOX
+        ========================== */
+
+    .support-info {
+        display: flex;
+        gap: 11px;
+        align-items: flex-start;
+        margin-top: 22px;
+        padding: 14px 16px;
+        border-radius: 11px;
+        background: rgba(255,138,0,.045);
+        border: 1px solid rgba(255,138,0,.10);
+        color: #9daabd;
+        font-size: 11px;
+        line-height: 1.7;
+    }
+
+        .support-info i {
+            color: var(--maintenance-primary);
+            font-size: 17px;
+            margin-top: 1px;
+        }
+
+
+    /* =========================
+           RESPONSIVE
+        ========================== */
+
+    @@media(max - width: 768px)
+
+    {
+        .support-card
+
+    {
+        padding: 20px;
+    }
+
+    .support-header {
+        align-items: flex-start;
+    }
+
+    .ticket-status {
+        display: none;
+    }
+
+    .support-header h2 {
+        font-size: 20px;
+    }
+
+    .support-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-send-ticket,
+    .btn-all-tickets {
+        width: 100%;
+    }
+
+    }
+</style>
+
+
+<div class="container-fluid support-page">
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+
+    <div class="support-header">
+
+        <div class="support-header-left">
+
+            <div class="support-header-icon">
+
+                <i class="bi bi-tools"></i>
+
+            </div>
+
+            <div>
+
+                <h2>
+                    طلب دعم فني
+                </h2>
+
+                <p>
+                    قم بتسجيل مشكلة أو طلب صيانة جديد
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="ticket-status">
+
+            <span class="dot"></span>
+
+            Maintenance Support Online
+
+        </div>
+
     </div>
 
-    <!-- FORM CARD -->
-    <div class="card shadow-sm p-4">
+
+    <!-- =========================
+         FORM CARD
+    ========================== -->
+
+    <div class="support-card">
 
         <form id="myForm"
               asp-controller="ItemTransactions"
               asp-action="CreateItemTransactionsCode"
-              method="post" enctype="multipart/form-data">
+              method="post"
+              enctype="multipart/form-data">
 
             <input type="hidden" asp-for="Serial" />
 
-            <div class="row g-3">
 
-                <!-- DATE -->
-                <div class="col-md-3 "style="display:none" >
-                    <label for="Date" class="form-label">
-                        التاريخ
-                    </label>
+            <!-- =========================
+                 REQUEST INFORMATION
+            ========================== -->
 
-                    <input type="date"
-                           asp-for="TransDate"
-                           value="@DateTime.Now.ToString("yyyy-MM-dd")"
-                           class="form-control" />
-                </div>
-                 <div class="col-md-4">
+            <div class="form-section-title">
+
+                <i class="bi bi-ticket-detailed"></i>
+
+                بيانات طلب الدعم
+
+            </div>
+
+
+            <div class="row g-4">
+
+
+                <!-- SUPPORT TYPE -->
+
+                <div class="col-md-8">
+
                     <label class="form-label fw-bold">
+
                         دعم فني بخصوص
+
+                        <span class="required-star">*</span>
+
                     </label>
 
                     <select id="ItemSerial"
@@ -60,99 +430,184 @@
                             asp-for="ItemSerial"
                             required>
 
-                        <option value="">اختر </option>
+                        <option value="">
+                            اختر نوع المشكلة أو الخدمة
+                        </option>
 
                         @foreach (var item in ViewBag.ProblemTypes as List<SelectListItem>)
                         {
-                            <option value="@item.Value">@item.Text</option>
+                            <option value="@item.Value">
+                                @item.Text
+                            </option>
                         }
 
                     </select>
+
                 </div>
-                @*
+
+
+                <!-- PHONE -->
+
                 <div class="col-md-4">
+
                     <label class="form-label fw-bold">
-                        دعم فني بخصوص 
+
+                        رقم التليفون للتواصل
+
+                        <span class="required-star">*</span>
+
                     </label>
 
-                    <select id="RequestTypeId"
-                            asp-for="ItemSerial"
-                            class="form-select select2"
-                            required>
+                    <div class="phone-wrapper">
 
-                        <option value="">اختر</option>
+                        <i class="bi bi-telephone"></i>
 
-                    </select>
-                </div> *@
-              
+                        <input asp-for="PhoneNumber"
+                               id="PhoneNumber"
+                               class="form-control"
+                               placeholder="01xxxxxxxxx"
+                               required />
 
-               @*  <!-- SERIAL NUMBER -->
-                <div id="deviceNum" class="col-md-3">
-                    <label class="form-label">
-                        الرقم التسلسلي
-                    </label>
+                    </div>
 
-                    <input name="SerialNum"
-                           class="form-control" />
                 </div>
- *@
-                <!-- PROBLEM -->
-                
-                <div class="col-md-12" style="display:none">
+
+
+            </div>
+
+
+            <!-- =========================
+                 HIDDEN DATE
+            ========================== -->
+
+            <div class="col-md-3" style="display:none">
+
+                <label for="Date"
+                       class="form-label">
+
+                    التاريخ
+
+                </label>
+
+                <input type="date"
+                       asp-for="TransDate"
+                       value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                       class="form-control" />
+
+            </div>
+
+
+            <!-- =========================
+                 PROBLEM DESCRIPTION
+            ========================== -->
+
+            <div class="row mt-4">
+
+                <div class="col-md-12"
+                     style="display:none">
+
                     <label class="form-label">
+
                         وصف طلب الدعم
+
                     </label>
 
                     <textarea asp-for="Problem"
                               class="form-control"
                               rows="4"
-                              ></textarea>
+                              placeholder="اكتب تفاصيل المشكلة..."></textarea>
+
                 </div>
-                <!-- File Upload -->
-                <div class="col-md-12" id="fileDiv" style="display:none">
+
+            </div>
+
+
+            <!-- =========================
+                 ATTACHMENT
+            ========================== -->
+
+            <div class="row mt-4">
+
+                <div class="col-md-12"
+                     id="fileDiv"
+                     style="display:none">
+
                     <label class="form-label fw-bold">
-                        <i class="bi bi-camera-fill me-1"></i> إرفاق ملف / التقاط صورة من الكاميرا
+
+                        <i class="bi bi-paperclip me-1"></i>
+
+                        إرفاق ملف أو صورة
+
                     </label>
+
+
                     <input type="file"
                            asp-for="File"
                            class="form-control"
                            accept="image/*,application/pdf" />
-                    <div class="form-text text-muted mt-1" style="font-size: 12px;">
-                        * يمكنك اختيار ملف PDF، صورة من الاستوديو، أو فتح الكاميرا مباشرة للتصوير.
-                    </div>
-                </div>
-                <!-- SERIAL NUMBER -->
-                <div  class="col-md-3">
-                    <label class="form-label">
-                       رقم التليفون للتواصل
-                    </label>
 
-                    <input asp-for ="PhoneNumber" id="PhoneNumber"
-                           class="form-control" required/>
+
+                    <div class="form-text mt-2">
+
+                        <i class="bi bi-info-circle me-1"></i>
+
+                        يمكنك إرفاق صورة للمشكلة أو ملف PDF.
+                        يمكن أيضاً استخدام كاميرا الهاتف عند توفرها.
+
+                    </div>
+
                 </div>
 
             </div>
 
-            <!-- ACTION BUTTONS -->
-            <div class="d-flex gap-2 mt-4 flex-wrap">
+
+            <!-- =========================
+                 INFO
+            ========================== -->
+
+            <div class="support-info">
+
+                <i class="bi bi-shield-check"></i>
+
+                <div>
+
+                    بعد إرسال الطلب سيتم تسجيله في نظام الصيانة
+                    وتحويله للفريق المختص لمتابعة المشكلة واتخاذ الإجراء المناسب.
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 ACTIONS
+            ========================== -->
+
+            <div class="support-actions">
 
                 <button type="submit"
                         id="saveButton"
-                        class="btn btn-primary">
+                        class="btn-send-ticket">
 
-                    <i class="fa fa-save"></i>
-                    حفظ
+                    <i class="bi bi-send me-1"></i>
+
+                    إرسال طلب الدعم
+
                 </button>
+
 
                 <a asp-controller="ItemTransactions"
                    asp-action="Index"
-                   class="btn btn-secondary">
+                   class="btn btn-all-tickets">
 
-                    <i class="fa fa-list"></i>
-                    عرض الكل
+                    <i class="bi bi-list-ul me-1"></i>
+
+                    طلبات الدعم
+
                 </a>
 
             </div>
+
 
         </form>
 

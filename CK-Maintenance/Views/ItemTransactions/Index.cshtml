@@ -135,7 +135,6 @@
                                 ViewBag.Role?.ToString() == "IT")
                 {
                     <th>متابع الطلب</th>
-                    <th>الموظف المسؤول</th>
                 }
 
                 <th>تفاصيل</th>
@@ -312,9 +311,7 @@
                             return `
         <div>
             ${row.branchName}
-            <br>
-            السيرفر
-            ${row.ip ? row.ip : "N/A"}
+            
         </div>`;
                         }
                     },
@@ -349,18 +346,18 @@
                         }]
                         : []),
 
-                    //================ Employee =================
-                    ...(role == "FullAccess" ||
-                        role == "IT_Leader" ||
-                        role == "AK" ||
-                        role == "IT"
-                        ? [{
-                            data: "employee",
-                            render: function (data) {
-                                return data ? data : "N/A";
-                            }
-                        }]
-                        : []),
+                    // //================ Employee =================
+                    // ...(role == "FullAccess" ||
+                    //     role == "IT_Leader" ||
+                    //     role == "AK" ||
+                    //     role == "IT"
+                    //     ? [{
+                    //         data: "employee",
+                    //         render: function (data) {
+                    //             return data ? data : "N/A";
+                    //         }
+                    //     }]
+                    //     : []),
 
                     //================ Details =================
                     {
