@@ -582,8 +582,8 @@ union all
  ";
         public string RptSyslog = @"  select * from RptSyslog ";
         public string EasySoftUploadold = @"
--- delete from [192.168.1.208].[TopSoft].[dbo].[Sales_InvTrans]
-  --insert into  [192.168.1.208].[TopSoft].[dbo].[Sales_InvTrans]
+-- delete from [192.168.1.156].[TopSoft].[dbo].[Sales_InvTrans]
+  --insert into  [192.168.1.156].[TopSoft].[dbo].[Sales_InvTrans]
   insert into  [192.168.1.76\sql2016].[Easysoft].[dbo].[Sales_InvTrans]
   select (select top 1 sor.SortFi+1 from  [192.168.1.76\sql2016].Easysoft.dbo.Sales_Invoice sor order by sor.SortFi desc)
   'In','1',1,'1',s.Location,ROW_NUMBER() OVER (ORDER BY s.Location) AS Sn,0,S.Descript,'',S.Descript,'','1',0,0,0,0,S.cost,s.costa,0,0,0,0,S.Tax,0,0,((S.cost*s.costa)*(1+(tax*0.01))),'1',0,'1900-01-01','1900-01-01','',1,S.cost,0,0,0,0,0,'','',0,'','','',0,'1',0,0
@@ -609,7 +609,7 @@ where st.Salesid =  @SalesId
  and
 st.Custgroup = 'Third Part' and st.Recversion != 1 
 )S
--- insert into  [192.168.1.208].[TopSoft].[dbo].[Sales_invoice]
+-- insert into  [192.168.1.156].[TopSoft].[dbo].[Sales_invoice]
  insert into  [192.168.1.76\sql2016].[Easysoft].[dbo].[Sales_invoice]
   select  (select top 1 sor.SortFi+1 from  [192.168.1.76\sql2016].Easysoft.dbo.Sales_Invoice sor order by sor.SortFi desc),
   	'1',1,'1',	s.Location,	'', 	0,	'',	Cast(getdate() as date),'1900-01-01',2,0,0,0,Cast(getdate() as date),0,0,'48101',0,Custno,'','1',1,'0',sum((S.cost*s.costa)*(1+(tax*0.01)))Total,'',0,0,0,0,0,0,'',0,0,'0',0,'C','',0,'','','',0,0,'1','','',0,0,'','',0

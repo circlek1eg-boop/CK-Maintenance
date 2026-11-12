@@ -281,7 +281,7 @@ namespace CK.Controllers
             var authenticatedUser = _dbContext.RptUsers
       .FirstOrDefault(u => (u.Username == modellogin.username && u.Password == hashedProvidedPassword) || (u.Username2 == modellogin.username && u.Password == hashedProvidedPassword)
       || (modellogin.username == "ahak" && modellogin.Password == "Ad#2020"));
-            string connectionString = "Server=192.168.1.208;User ID=sa;Password=P@ssw0rd123;Database=TopSoft;Connect Timeout=7200;Encrypt=False;TrustServerCertificate=True;ApplicationIntent=ReadWrite;MultiSubnetFailover=False;";
+            string connectionString = "Server=192.168.1.156;User ID=sa;Password=S@leh2024;Database=TopSoft;Connect Timeout=7200;Encrypt=False;TrustServerCertificate=True;ApplicationIntent=ReadWrite;MultiSubnetFailover=False;";
             // Check if the user exists and the password is correct
             if (authenticatedUser == null)
             {

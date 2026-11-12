@@ -7,7 +7,7 @@ namespace CK_Maintenance.Controllers
 {
     public class RequestTypeController : BaseController
     {
-        private string connStr = string.Format("Server=192.168.1.208;User ID=sa;Password=P@ssw0rd123;Database=TopSoft;Connect Timeout=10200;Encrypt=False;TrustServerCertificate=True;ApplicationIntent=ReadWrite;MultiSubnetFailover=False;");
+        private string connStr = string.Format("Server=192.168.1.156;User ID=sa;Password=S@leh2024;Database=TopSoft;Connect Timeout=10200;Encrypt=False;TrustServerCertificate=True;ApplicationIntent=ReadWrite;MultiSubnetFailover=False;");
         #region RequestTypes
         public IActionResult RequestTypes()
         {
